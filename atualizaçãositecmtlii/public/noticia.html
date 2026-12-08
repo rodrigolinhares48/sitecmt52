@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    Notícia | CMT LII
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="assets/css/style.css"
+  >
+
+  <style>
+
+    .dynamic-news {
+      padding: 60px 20px 80px;
+    }
+
+    .dynamic-news-container {
+      width: min(900px, 100%);
+      margin: 0 auto;
+    }
+
+    .dynamic-news-breadcrumb {
+      margin-bottom: 25px;
+
+      color: #687386;
+
+      font-size: 14px;
+    }
+
+    .dynamic-news-breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .dynamic-news-category {
+      display: inline-block;
+
+      margin-bottom: 15px;
+
+      padding: 6px 11px;
+
+      border-radius: 999px;
+
+      background: #edf4ff;
+
+      color: #144f91;
+
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dynamic-news-title {
+      margin: 0 0 15px;
+
+      color: #071b36;
+
+      font-size: clamp(
+        32px,
+        5vw,
+        52px
+      );
+
+      line-height: 1.08;
+    }
+
+    .dynamic-news-summary {
+      margin: 0 0 18px;
+
+      color: #586578;
+
+      font-size: 19px;
+      line-height: 1.55;
+    }
+
+    .dynamic-news-meta {
+      margin-bottom: 34px;
+
+      color: #7b8595;
+
+      font-size: 13px;
+    }
+
+    .dynamic-news-cover {
+      width: 100%;
+
+      display: block;
+
+      margin-bottom: 35px;
+
+      border-radius: 18px;
+
+      max-height: 650px;
+
+      object-fit: cover;
+    }
+
+    .dynamic-news-content {
+      color: #293547;
+
+      font-size: 18px;
+
+      line-height: 1.8;
+    }
+
+    .dynamic-news-content p {
+      margin:
+        0 0
+        1.35em;
+    }
+
+    .dynamic-news-loading,
+    .dynamic-news-error {
+      padding: 80px 20px;
+
+      text-align: center;
+    }
+
+    .dynamic-news-error h1 {
+      color: #071b36;
+    }
+    /* =========================================================
+   GALERIA PÚBLICA
+   ========================================================= */
+
+.dynamic-gallery {
+  margin-top: 55px;
+  padding-top: 35px;
+
+  border-top:
+    1px solid
+    #e3e8ef;
+}
+
+
+.dynamic-gallery-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 20px;
+}
+
+
+.dynamic-gallery-eyebrow {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #2f6fab;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  letter-spacing: .08em;
+
+  text-transform: uppercase;
+}
+
+
+.dynamic-gallery-header h2 {
+  margin: 0;
+
+  color: #071b36;
+
+  font-size: clamp(
+    25px,
+    4vw,
+    34px
+  );
+
+  line-height: 1.15;
+}
+
+
+.dynamic-gallery-counter {
+  color: #687386;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+
+.dynamic-gallery-carousel {
+  position: relative;
+
+  width: 100%;
+
+  overflow: hidden;
+
+  border-radius: 18px;
+
+  background: #071b36;
+
+  box-shadow:
+    0 18px 45px
+    rgba(7, 27, 54, .12);
+}
+
+
+.dynamic-gallery-viewport {
+  width: 100%;
+
+  min-height: 350px;
+  max-height: 680px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background: #071b36;
+
+  aspect-ratio: 16 / 10;
+}
+
+
+.dynamic-gallery-image {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: contain;
+
+  user-select: none;
+
+  -webkit-user-drag: none;
+
+  transition:
+    opacity .18s ease,
+    transform .18s ease;
+}
+
+
+.dynamic-gallery-image.is-changing {
+  opacity: .45;
+
+  transform:
+    scale(.992);
+}
+
+
+.dynamic-gallery-arrow {
+  width: 48px;
+  height: 48px;
+
+  position: absolute;
+
+  top: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid
+    rgba(255, 255, 255, .24);
+
+  border-radius: 50%;
+
+  background:
+    rgba(7, 27, 54, .72);
+
+  color: #fff;
+
+  cursor: pointer;
+
+  font-family: Arial, sans-serif;
+
+  font-size: 34px;
+  line-height: 1;
+
+  transform:
+    translateY(-50%);
+
+  transition:
+    background .2s ease,
+    transform .2s ease;
+}
+
+
+.dynamic-gallery-arrow:hover {
+  background:
+    rgba(7, 27, 54, .95);
+}
+
+
+.dynamic-gallery-arrow:focus-visible {
+  outline:
+    3px solid
+    rgba(255, 255, 255, .75);
+
+  outline-offset: 3px;
+}
+
+
+.dynamic-gallery-arrow--prev {
+  left: 18px;
+}
+
+
+.dynamic-gallery-arrow--next {
+  right: 18px;
+}
+
+
+.dynamic-gallery-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 18px;
+}
+
+
+.dynamic-gallery-dot {
+  width: 9px;
+  height: 9px;
+
+  padding: 0;
+
+  border: 0;
+
+  border-radius: 50%;
+
+  background: #c7cfda;
+
+  cursor: pointer;
+
+  transition:
+    transform .2s ease,
+    background .2s ease;
+}
+
+
+.dynamic-gallery-dot.is-active {
+  background: #174d82;
+
+  transform:
+    scale(1.35);
+}
+
+
+.dynamic-gallery-dot:focus-visible {
+  outline:
+    2px solid
+    #174d82;
+
+  outline-offset: 3px;
+}
+
+
+@media (
+  max-width: 700px
+) {
+
+  .dynamic-gallery {
+    margin-top: 42px;
+  }
+
+
+  .dynamic-gallery-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+
+  .dynamic-gallery-viewport {
+    min-height: 260px;
+
+    aspect-ratio: 4 / 3;
+  }
+
+
+  .dynamic-gallery-arrow {
+    width: 42px;
+    height: 42px;
+
+    font-size: 30px;
+  }
+
+
+  .dynamic-gallery-arrow--prev {
+    left: 10px;
+  }
+
+
+  .dynamic-gallery-arrow--next {
+    right: 10px;
+  }
+
+}
+
+
+    .dynamic-video-list { display: grid; gap: 20px; margin: 42px 0; }
+    .dynamic-video-list h2 { margin: 0; color: #071b36; font-size: clamp(24px, 4vw, 32px); }
+    .dynamic-video-card { margin: 0; overflow: hidden; border: 1px solid #e3e8ef; border-radius: 16px; background: #071b36; }
+    .dynamic-video-card iframe { width: 100%; aspect-ratio: 16 / 9; display: block; border: 0; }
+    .dynamic-video-card figcaption { padding: 12px 16px; color: #fff; font-size: 14px; }
+  </style>
+
+</head>
+
+
+<body>
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!--
+    Depois podemos inserir exatamente
+    o header atual do CMT LII aqui.
+  -->
+
+
+  <main>
+
+    <article
+      class="dynamic-news"
+      id="newsArticle"
+      hidden
+    >
+
+      <div class="dynamic-news-container">
+
+        <nav
+          class="dynamic-news-breadcrumb"
+          aria-label="Navegação estrutural"
+        >
+          <a href="/">
+            Início
+          </a>
+
+          <span> / </span>
+
+          <a /noticias>
+            Notícias
+          </a>
+        </nav>
+
+
+        <span
+          id="newsCategory"
+          class="dynamic-news-category"
+        ></span>
+
+
+        <h1
+          id="newsTitle"
+          class="dynamic-news-title"
+        ></h1>
+
+
+        <p
+          id="newsSummary"
+          class="dynamic-news-summary"
+        ></p>
+
+
+        <div
+          id="newsMeta"
+          class="dynamic-news-meta"
+        ></div>
+
+
+        <img
+          id="newsCover"
+          class="dynamic-news-cover"
+          alt=""
+          hidden
+        >
+
+
+        <div
+          id="newsContent"
+          class="dynamic-news-content"
+        ></div>
+        <section id="newsVideos" class="dynamic-video-list" aria-label="Vídeos da notícia" hidden></section>
+        <section
+  id="newsGallery"
+  class="dynamic-gallery"
+  aria-labelledby="galleryTitle"
+  hidden
+>
+
+  <div class="dynamic-gallery-header">
+
+    <div>
+      <span class="dynamic-gallery-eyebrow">
+        Registros
+      </span>
+
+      <h2 id="galleryTitle">
+        Galeria de fotos
+      </h2>
+    </div>
+
+    <div
+      id="galleryCounter"
+      class="dynamic-gallery-counter"
+      aria-live="polite"
+    ></div>
+
+  </div>
+
+
+  <div
+    id="galleryCarousel"
+    class="dynamic-gallery-carousel"
+  >
+
+    <div
+      id="galleryViewport"
+      class="dynamic-gallery-viewport"
+    >
+
+      <img
+        id="galleryImage"
+        class="dynamic-gallery-image"
+        alt=""
+      >
+
+    </div>
+
+
+    <button
+      type="button"
+      id="galleryPrev"
+      class="dynamic-gallery-arrow dynamic-gallery-arrow--prev"
+      aria-label="Foto anterior"
+    >
+      <span aria-hidden="true">
+        ‹
+      </span>
+    </button>
+
+
+    <button
+      type="button"
+      id="galleryNext"
+      class="dynamic-gallery-arrow dynamic-gallery-arrow--next"
+      aria-label="Próxima foto"
+    >
+      <span aria-hidden="true">
+        ›
+      </span>
+    </button>
+
+  </div>
+
+
+  <div
+    id="galleryDots"
+    class="dynamic-gallery-dots"
+    aria-label="Selecionar foto da galeria"
+  ></div>
+
+</section>
+
+      </div>
+
+    </article>
+
+
+    <section
+      id="loading"
+      class="dynamic-news-loading"
+    >
+      Carregando notícia...
+    </section>
+
+
+    <section
+      id="error"
+      class="dynamic-news-error"
+      hidden
+    >
+
+      <h1>
+        Notícia não encontrada
+      </h1>
+
+      <p>
+        Esta publicação não está disponível.
+      </p>
+
+      <a /noticias>
+        Voltar para notícias
+      </a>
+
+    </section>
+
+  </main>
+
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+  <script
+    src="assets/js/supabase-config.js"
+  ></script>
+
+  <script
+    src="assets/js/noticias-publicas.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+    let galeriaAtual = [];
+
+let indiceGaleriaAtual = 0;
+
+let touchInicioX = null;
+
+let touchFimX = null;
+
+/* =========================================================
+   GALERIA
+   ========================================================= */
+
+function mostrarImagemGaleria(
+  indice
+) {
+
+  if (
+    !galeriaAtual.length
+  ) {
+    return;
+  }
+
+
+  /*
+   * LOOP
+   */
+
+  if (
+    indice < 0
+  ) {
+
+    indice =
+      galeriaAtual.length - 1;
+
+  }
+
+
+  if (
+    indice >=
+    galeriaAtual.length
+  ) {
+
+    indice = 0;
+
+  }
+
+
+  indiceGaleriaAtual =
+    indice;
+
+
+  const imagem =
+    galeriaAtual[
+      indiceGaleriaAtual
+    ];
+
+
+  const galleryImage =
+    document.getElementById(
+      "galleryImage"
+    );
+
+
+  galleryImage.classList.add(
+    "is-changing"
+  );
+
+
+  setTimeout(
+    function () {
+
+      galleryImage.src =
+        window.CMTNoticias
+          .getCoverUrl(
+            imagem.storage_path
+          );
+
+
+      galleryImage.alt =
+        imagem.alt_text ||
+        `Foto ${indiceGaleriaAtual + 1} da galeria`;
+
+
+      galleryImage.classList.remove(
+        "is-changing"
+      );
+
+    },
+    100
+  );
+
+
+  /*
+   * CONTADOR
+   */
+
+  document.getElementById(
+    "galleryCounter"
+  ).textContent =
+    `${indiceGaleriaAtual + 1} / ${galeriaAtual.length}`;
+
+
+  /*
+   * DOTS
+   */
+
+  const dots =
+    document.querySelectorAll(
+      ".dynamic-gallery-dot"
+    );
+
+
+  dots.forEach(
+    (
+      dot,
+      dotIndex
+    ) => {
+
+      const ativo =
+        dotIndex ===
+        indiceGaleriaAtual;
+
+
+      dot.classList.toggle(
+        "is-active",
+        ativo
+      );
+
+
+      dot.setAttribute(
+        "aria-current",
+        ativo
+          ? "true"
+          : "false"
+      );
+
+    }
+  );
+
+}
+
+function criarDotsGaleria() {
+
+  const container =
+    document.getElementById(
+      "galleryDots"
+    );
+
+
+  container.innerHTML =
+    "";
+
+
+  galeriaAtual.forEach(
+    (
+      imagem,
+      index
+    ) => {
+
+      const dot =
+        document.createElement(
+          "button"
+        );
+
+
+      dot.type =
+        "button";
+
+
+      dot.className =
+        "dynamic-gallery-dot";
+
+
+      dot.setAttribute(
+        "aria-label",
+        `Ir para foto ${index + 1}`
+      );
+
+
+      dot.addEventListener(
+        "click",
+        function () {
+
+          mostrarImagemGaleria(
+            index
+          );
+
+        }
+      );
+
+
+      container.appendChild(
+        dot
+      );
+
+    }
+  );
+
+}
+async function carregarGaleriaPublica(
+  noticiaId
+) {
+
+  try {
+
+    galeriaAtual =
+      await window.CMTNoticias
+        .buscarGaleriaNoticia(
+          noticiaId
+        );
+
+
+    if (
+      !galeriaAtual.length
+    ) {
+
+      return;
+
+    }
+
+
+    const gallery =
+      document.getElementById(
+        "newsGallery"
+      );
+
+
+    gallery.hidden =
+      false;
+
+
+    criarDotsGaleria();
+
+
+    mostrarImagemGaleria(
+      0
+    );
+
+
+    /*
+     * Uma única foto não precisa
+     * de controles de navegação.
+     */
+
+    if (
+      galeriaAtual.length === 1
+    ) {
+
+      document.getElementById(
+        "galleryPrev"
+      ).hidden =
+        true;
+
+
+      document.getElementById(
+        "galleryNext"
+      ).hidden =
+        true;
+
+
+      document.getElementById(
+        "galleryDots"
+      ).hidden =
+        true;
+
+    }
+
+
+  }
+
+  catch (error) {
+
+    console.error(
+      "Não foi possível carregar a galeria pública:",
+      error
+    );
+
+  }
+
+}
+document.getElementById(
+  "galleryPrev"
+).addEventListener(
+  "click",
+  function () {
+
+    mostrarImagemGaleria(
+      indiceGaleriaAtual - 1
+    );
+
+  }
+);
+
+
+document.getElementById(
+  "galleryNext"
+).addEventListener(
+  "click",
+  function () {
+
+    mostrarImagemGaleria(
+      indiceGaleriaAtual + 1
+    );
+
+  }
+);
+document.addEventListener(
+  "keydown",
+  function (event) {
+
+    const gallery =
+      document.getElementById(
+        "newsGallery"
+      );
+
+
+    if (
+      gallery.hidden ||
+      !galeriaAtual.length
+    ) {
+      return;
+    }
+
+
+    if (
+      event.key ===
+      "ArrowLeft"
+    ) {
+
+      mostrarImagemGaleria(
+        indiceGaleriaAtual - 1
+      );
+
+    }
+
+
+    if (
+      event.key ===
+      "ArrowRight"
+    ) {
+
+      mostrarImagemGaleria(
+        indiceGaleriaAtual + 1
+      );
+
+    }
+
+  }
+);
+const galleryViewport =
+  document.getElementById(
+    "galleryViewport"
+  );
+
+
+galleryViewport.addEventListener(
+  "touchstart",
+  function (event) {
+
+    touchInicioX =
+      event.changedTouches[0]
+        .clientX;
+
+  },
+  {
+    passive: true
+  }
+);
+
+
+galleryViewport.addEventListener(
+  "touchend",
+  function (event) {
+
+    touchFimX =
+      event.changedTouches[0]
+        .clientX;
+
+
+    if (
+      touchInicioX === null ||
+      touchFimX === null
+    ) {
+
+      return;
+
+    }
+
+
+    const diferenca =
+      touchFimX -
+      touchInicioX;
+
+
+    /*
+     * Evita mudar por pequenos
+     * movimentos acidentais.
+     */
+
+    if (
+      Math.abs(
+        diferenca
+      ) < 45
+    ) {
+
+      return;
+
+    }
+
+
+    if (
+      diferenca > 0
+    ) {
+
+      mostrarImagemGaleria(
+        indiceGaleriaAtual - 1
+      );
+
+    }
+
+    else {
+
+      mostrarImagemGaleria(
+        indiceGaleriaAtual + 1
+      );
+
+    }
+
+
+    touchInicioX =
+      null;
+
+    touchFimX =
+      null;
+
+  },
+  {
+    passive: true
+  }
+);
+
+    function renderizarVideosPublicos(videos) {
+      const section = document.getElementById("newsVideos");
+      const validos = (videos || []).filter((video) => window.CMTNoticias.validarUrlVideoEmbed(video.video_url));
+      if (!validos.length) return;
+      section.hidden = false;
+      const heading = document.createElement("h2");
+      heading.textContent = "Vídeos da notícia";
+      section.append(heading);
+      validos.forEach((video, index) => {
+        const figure = document.createElement("figure");
+        figure.className = "dynamic-video-card";
+        const frame = document.createElement("iframe");
+        frame.src = window.CMTNoticias.validarUrlVideoEmbed(video.video_url);
+        frame.title = video.caption || `Vídeo ${index + 1} da notícia`;
+        frame.loading = "lazy";
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        frame.allowFullscreen = true;
+        figure.append(frame);
+        if (video.caption) {
+          const caption = document.createElement("figcaption");
+          caption.textContent = video.caption;
+          figure.append(caption);
+        }
+        section.append(figure);
+      });
+    }
+    async function iniciarNoticia() {
+
+      const params =
+        new URLSearchParams(
+          window.location.search
+        );
+
+
+      const slug =
+        params.get("slug");
+
+
+      if (!slug) {
+
+        mostrarErro();
+
+        return;
+
+      }
+
+
+      try {
+
+        const noticia =
+          await window.CMTNoticias
+            .buscarNoticiaPorSlug(
+              slug
+            );
+
+
+        if (!noticia) {
+
+          mostrarErro();
+
+          return;
+
+        }
+
+
+        document.title =
+          `${noticia.title} | CMT LII`;
+
+
+        document.getElementById(
+          "newsCategory"
+        ).textContent =
+          noticia.category ||
+          "Notícia";
+
+
+        document.getElementById(
+          "newsTitle"
+        ).textContent =
+          noticia.title;
+
+
+        const summary =
+          document.getElementById(
+            "newsSummary"
+          );
+
+
+        if (noticia.summary) {
+
+          summary.textContent =
+            noticia.summary;
+
+        }
+
+        else {
+
+          summary.hidden =
+            true;
+
+        }
+
+
+        document.getElementById(
+          "newsMeta"
+        ).textContent =
+          "Publicado em " +
+          window.CMTNoticias
+            .formatarDataPublicacao(
+              noticia.published_at
+            );
+
+
+        const cover =
+          document.getElementById(
+            "newsCover"
+          );
+          cover.addEventListener(
+  "error",
+  function () {
+
+    cover.hidden =
+      true;
+
+  }
+);
+
+
+        if (noticia.cover_path) {
+
+  cover.src =
+    window.CMTNoticias
+      .getCoverUrl(
+        noticia.cover_path
+      );
+
+  cover.alt =
+    noticia.title;
+
+  cover.hidden =
+    false;
+
+}
+
+
+        document.getElementById(
+          "newsContent"
+        ).innerHTML =
+          window.CMTNoticias
+            .renderizarTextoSeguro(
+              noticia.content
+            );
+            renderizarVideosPublicos(await window.CMTNoticias.buscarVideosNoticia(noticia.id));
+            await carregarGaleriaPublica(
+  noticia.id
+);
+
+
+        document.getElementById(
+          "loading"
+        ).hidden =
+          true;
+
+
+        document.getElementById(
+          "newsArticle"
+        ).hidden =
+          false;
+
+
+      }
+
+      catch (error) {
+
+        console.error(
+          error
+        );
+
+        mostrarErro();
+
+      }
+
+    }
+
+
+    function mostrarErro() {
+
+      document.getElementById(
+        "loading"
+      ).hidden =
+        true;
+
+
+      document.getElementById(
+        "newsArticle"
+      ).hidden =
+        true;
+
+
+      document.getElementById(
+        "error"
+      ).hidden =
+        false;
+
+    }
+
+
+    iniciarNoticia();
+
+  </script>
+
+<script src="/assets/js/site-shell.js"></script></body>
+
+</html>

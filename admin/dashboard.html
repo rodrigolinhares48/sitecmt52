@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="robots"
+    content="noindex, nofollow"
+  >
+
+  <title>
+    Painel Administrativo | CMT LII
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/admin.css"
+  >
+
+</head>
+
+
+<body class="admin-dashboard-page">
+
+  <div class="admin-layout">
+
+    <!-- ===================================================
+         SIDEBAR
+         =================================================== -->
+
+    <aside class="admin-sidebar">
+
+      <div class="admin-sidebar-brand">
+
+        <div class="admin-sidebar-logo">
+          CMT
+        </div>
+
+        <div>
+          <strong>CMT LII</strong>
+          <span>Administração</span>
+        </div>
+
+      </div>
+
+
+      <nav class="admin-sidebar-nav">
+
+        <a
+          href="dashboard"
+          class="admin-nav-link is-active"
+        >
+          Dashboard
+        </a>
+
+        <a
+          href="noticias"
+          class="admin-nav-link"
+        >
+          Notícias
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Galerias
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Documentos
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Eventos
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Usuários
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Logs
+        </a>
+
+      </nav>
+
+
+      <div class="admin-sidebar-footer">
+
+        <button
+          type="button"
+          id="btnLogout"
+          class="admin-sidebar-logout"
+        >
+          Sair
+        </button>
+
+      </div>
+
+    </aside>
+
+
+    <!-- ===================================================
+         CONTEÚDO
+         =================================================== -->
+
+    <main class="admin-dashboard-main">
+
+      <header class="admin-dashboard-header">
+
+        <div>
+
+          <p class="admin-dashboard-eyebrow">
+            Administração
+          </p>
+
+          <h1>
+            Painel Administrativo
+          </h1>
+
+          <p>
+            Gerenciamento do portal institucional
+            do CMT LII – U.E.F. Alice Mendes.
+          </p>
+
+        </div>
+
+
+        <div class="admin-user-box">
+
+          <span id="userName">
+            Carregando...
+          </span>
+
+          <small id="userRole">
+          </small>
+
+        </div>
+
+      </header>
+
+<a href="agentes" id="manageAgents" class="admin-new-button" hidden>Gerenciar agentes</a>
+
+
+      <!-- =================================================
+           STATUS DE SEGURANÇA
+           ================================================= -->
+
+      <section class="admin-security-panel">
+
+        <div>
+
+          <strong>
+            Sessão protegida
+          </strong>
+
+          <p>
+            O acesso foi autenticado com
+            verificação em duas etapas.
+          </p>
+
+        </div>
+
+
+        <div class="admin-security-status">
+
+          <span class="admin-status-dot"></span>
+
+          <span id="mfaStatus">
+            Verificando...
+          </span>
+
+        </div>
+
+      </section>
+
+
+      <!-- =================================================
+           CARDS
+           ================================================= -->
+
+      <section class="admin-dashboard-grid">
+
+        <article class="admin-dashboard-card">
+
+          <div class="admin-card-label">
+            Notícias
+          </div>
+
+          <strong
+            class="admin-card-number"
+            id="newsCount"
+          >
+            —
+          </strong>
+
+          <p>
+            Notícias cadastradas no portal.
+          </p>
+
+          <a
+            href="noticias"
+            class="admin-card-action"
+          >
+            Gerenciar notícias
+          </a>
+
+        </article>
+
+
+        <article class="admin-dashboard-card">
+
+          <div class="admin-card-label">
+            Publicadas
+          </div>
+
+          <strong
+            class="admin-card-number"
+            id="publishedCount"
+          >
+            —
+          </strong>
+
+          <p>
+            Conteúdos atualmente disponíveis
+            no site.
+          </p>
+
+        </article>
+
+
+        <article class="admin-dashboard-card">
+
+          <div class="admin-card-label">
+            Rascunhos
+          </div>
+
+          <strong
+            class="admin-card-number"
+            id="draftCount"
+          >
+            —
+          </strong>
+
+          <p>
+            Notícias ainda não publicadas.
+          </p>
+
+        </article>
+
+
+        <article class="admin-dashboard-card">
+
+          <div class="admin-card-label">
+            Segurança
+          </div>
+
+          <strong class="admin-card-security">
+            MFA ativo
+          </strong>
+
+          <p>
+            Operações administrativas protegidas
+            por autenticação AAL2.
+          </p>
+
+        </article>
+
+      </section>
+
+
+      <!-- =================================================
+           AÇÕES RÁPIDAS
+           ================================================= -->
+
+      <section class="admin-dashboard-section">
+
+        <div class="admin-section-heading">
+
+          <div>
+
+            <span>
+              Conteúdo
+            </span>
+
+            <h2>
+              Ações rápidas
+            </h2>
+
+          </div>
+
+        </div>
+
+
+        <div class="admin-actions-grid">
+
+          <a
+            href="editor-noticia"
+            class="admin-action-card"
+          >
+
+            <strong>
+              Nova notícia
+            </strong>
+
+            <span>
+              Criar um novo conteúdo
+              para publicação.
+            </span>
+
+          </a>
+
+
+          <a
+            href="noticias"
+            class="admin-action-card"
+          >
+
+            <strong>
+              Gerenciar notícias
+            </strong>
+
+            <span>
+              Editar, publicar ou arquivar
+              conteúdos existentes.
+            </span>
+
+          </a>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- =====================================================
+       SCRIPTS
+       ===================================================== -->
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+  <script
+    src="../assets/js/supabase-config.js"
+  ></script>
+
+  <script
+    src="../assets/js/admin-auth.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    async function carregarDashboard() {
+
+      const contexto =
+        await window.AdminAuth
+          .protectPage({
+
+            allowedRoles: [
+              "admin",
+              "editor",
+              "author"
+            ],
+
+            requireMfa: true
+
+          });
+
+
+      if (!contexto) {
+        return;
+      }
+
+
+      /*
+       * DADOS DO USUÁRIO
+       */
+
+      document.getElementById(
+        "userName"
+      ).textContent =
+        contexto.profile.full_name;
+
+
+      document.getElementById(
+        "userRole"
+      ).textContent =
+        contexto.profile.role;
+
+
+      document.getElementById(
+        "mfaStatus"
+      ).textContent =
+        contexto.aal.currentLevel === "aal2"
+          ? "MFA confirmado"
+          : "MFA pendente";
+
+
+      /*
+       * CONTADORES DE NOTÍCIAS
+       */
+
+      document.getElementById("manageAgents").hidden = contexto.profile.role !== "admin";
+
+      await carregarContadores();
+
+    }
+
+
+    async function carregarContadores() {
+
+      try {
+
+        /*
+         * TOTAL
+         */
+
+        const {
+          count: total,
+          error: totalError
+        } =
+          await window.supabaseClient
+            .from("news")
+            .select(
+              "*",
+              {
+                count: "exact",
+                head: true
+              }
+            );
+
+
+        /*
+         * PUBLICADAS
+         */
+
+        const {
+          count: published,
+          error: publishedError
+        } =
+          await window.supabaseClient
+            .from("news")
+            .select(
+              "*",
+              {
+                count: "exact",
+                head: true
+              }
+            )
+            .eq(
+              "status",
+              "published"
+            )
+            .is(
+              "deleted_at",
+              null
+            );
+
+
+        /*
+         * RASCUNHOS
+         */
+
+        const {
+          count: drafts,
+          error: draftsError
+        } =
+          await window.supabaseClient
+            .from("news")
+            .select(
+              "*",
+              {
+                count: "exact",
+                head: true
+              }
+            )
+            .eq(
+              "status",
+              "draft"
+            )
+            .is(
+              "deleted_at",
+              null
+            );
+
+
+        if (
+          totalError ||
+          publishedError ||
+          draftsError
+        ) {
+
+          console.error(
+            "Erro nos contadores:",
+            {
+              totalError,
+              publishedError,
+              draftsError
+            }
+          );
+
+          return;
+        }
+
+
+        document.getElementById(
+          "newsCount"
+        ).textContent =
+          total ?? 0;
+
+
+        document.getElementById(
+          "publishedCount"
+        ).textContent =
+          published ?? 0;
+
+
+        document.getElementById(
+          "draftCount"
+        ).textContent =
+          drafts ?? 0;
+
+
+      } catch (error) {
+
+        console.error(
+          "Erro ao carregar dashboard:",
+          error
+        );
+
+      }
+
+    }
+
+
+    document.getElementById(
+      "btnLogout"
+    ).addEventListener(
+      "click",
+      async function () {
+
+        await window.AdminAuth
+          .logout();
+
+      }
+    );
+
+
+    carregarDashboard();
+
+  </script>
+
+</body>
+
+</html>

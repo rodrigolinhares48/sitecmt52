@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="robots"
+    content="noindex, nofollow"
+  >
+
+  <title>Notícias | Administração CMT LII</title>
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/admin.css"
+  >
+</head>
+
+<body class="admin-dashboard-page">
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+      <div class="admin-sidebar-brand">
+
+        <div class="admin-sidebar-logo">
+          CMT
+        </div>
+
+        <div>
+          <strong>CMT LII</strong>
+          <span>Administração</span>
+        </div>
+
+      </div>
+
+      <nav class="admin-sidebar-nav">
+
+        <a
+          href="dashboard"
+          class="admin-nav-link"
+        >
+          Dashboard
+        </a>
+
+        <a
+          href="noticias"
+          class="admin-nav-link is-active"
+        >
+          Notícias
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Galerias
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Documentos
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Eventos
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Usuários
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Logs
+        </a>
+
+      </nav>
+
+      <div class="admin-sidebar-footer">
+
+        <button
+          type="button"
+          id="btnLogout"
+          class="admin-sidebar-logout"
+        >
+          Sair
+        </button>
+
+      </div>
+
+    </aside>
+
+
+    <main class="admin-dashboard-main">
+
+      <header class="admin-page-header">
+
+        <div>
+
+          <p class="admin-dashboard-eyebrow">
+            Conteúdo
+          </p>
+
+          <h1>
+            Notícias
+          </h1>
+
+          <p>
+            Crie, edite e publique notícias
+            no portal institucional.
+          </p>
+
+        </div>
+
+        <a
+          href="editor-noticia"
+          class="admin-new-button"
+        >
+          + Nova notícia
+        </a>
+
+      </header>
+
+
+      <section class="admin-filter-panel">
+
+        <div class="admin-filter-search">
+
+          <label for="search">
+            Pesquisar
+          </label>
+
+          <input
+            type="search"
+            id="search"
+            class="admin-input"
+            placeholder="Pesquisar pelo título..."
+          >
+
+        </div>
+
+
+        <div>
+
+          <label for="statusFilter">
+            Status
+          </label>
+
+          <select
+            id="statusFilter"
+            class="admin-input"
+          >
+            <option value="">
+              Todos
+            </option>
+
+            <option value="published">
+              Publicadas
+            </option>
+
+            <option value="draft">
+              Rascunhos
+            </option>
+
+            <option value="archived">
+              Arquivadas
+            </option>
+          </select>
+
+        </div>
+
+      </section>
+
+
+      <section class="admin-content-panel">
+
+        <div
+          id="loadingNews"
+          class="admin-list-message"
+        >
+          Carregando notícias...
+        </div>
+
+
+        <div
+          id="emptyNews"
+          class="admin-empty-state"
+          hidden
+        >
+
+          <strong>
+            Nenhuma notícia encontrada
+          </strong>
+
+          <p>
+            Quando uma notícia for criada,
+            ela aparecerá aqui.
+          </p>
+
+          <a
+            href="editor-noticia"
+            class="admin-new-button"
+          >
+            Criar primeira notícia
+          </a>
+
+        </div>
+
+
+        <div
+          id="newsTableWrapper"
+          class="admin-table-wrapper"
+          hidden
+        >
+
+          <table class="admin-table">
+
+            <thead>
+
+              <tr>
+                <th>Notícia</th>
+                <th>Status</th>
+                <th>Publicação</th>
+                <th>Destaque</th>
+                <th></th>
+              </tr>
+
+            </thead>
+
+            <tbody id="newsTableBody">
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+  <script
+    src="../assets/js/supabase-config.js"
+  ></script>
+
+  <script
+    src="../assets/js/admin-auth.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+    let todasNoticias = [];
+
+
+    function escapeHtml(value = "") {
+
+      const div =
+        document.createElement("div");
+
+      div.textContent = value;
+
+      return div.innerHTML;
+
+    }
+
+
+    function formatarData(value) {
+
+      if (!value) {
+        return "—";
+      }
+
+      const date =
+        new Date(value);
+
+      return date.toLocaleDateString(
+        "pt-BR",
+        {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        }
+      );
+
+    }
+
+
+    function statusLabel(status) {
+
+      const labels = {
+        draft: "Rascunho",
+        published: "Publicada",
+        archived: "Arquivada"
+      };
+
+      return labels[status] || status;
+
+    }
+
+
+    function renderNoticias(lista) {
+
+      const loading =
+        document.getElementById(
+          "loadingNews"
+        );
+
+      const empty =
+        document.getElementById(
+          "emptyNews"
+        );
+
+      const wrapper =
+        document.getElementById(
+          "newsTableWrapper"
+        );
+
+      const tbody =
+        document.getElementById(
+          "newsTableBody"
+        );
+
+
+      loading.hidden = true;
+
+      tbody.innerHTML = "";
+
+
+      if (!lista.length) {
+
+        empty.hidden = false;
+
+        wrapper.hidden = true;
+
+        return;
+      }
+
+
+      empty.hidden = true;
+
+      wrapper.hidden = false;
+
+
+      lista.forEach(
+        noticia => {
+
+          const tr =
+            document.createElement("tr");
+
+
+          tr.innerHTML = `
+
+            <td>
+
+              <div class="admin-news-title">
+
+                <strong>
+                  ${escapeHtml(noticia.title)}
+                </strong>
+
+                <small>
+                  ${escapeHtml(
+                    noticia.category || "Sem categoria"
+                  )}
+                </small>
+
+              </div>
+
+            </td>
+
+
+            <td>
+
+              <span
+                class="
+                  admin-status-badge
+                  status-${noticia.status}
+                "
+              >
+                ${statusLabel(noticia.status)}
+              </span>
+
+            </td>
+
+
+            <td>
+              ${formatarData(
+                noticia.published_at
+              )}
+            </td>
+
+
+            <td>
+              ${noticia.featured
+                ? "Sim"
+                : "Não"}
+            </td>
+
+
+            <td>
+
+              <a
+                href="editor-noticia?id=${noticia.id}"
+                class="admin-table-action"
+              >
+                Editar
+              </a>
+
+            </td>
+
+          `;
+
+
+          tbody.appendChild(tr);
+
+        }
+      );
+
+    }
+
+
+    function aplicarFiltros() {
+
+      const busca =
+        document.getElementById(
+          "search"
+        )
+        .value
+        .trim()
+        .toLowerCase();
+
+
+      const status =
+        document.getElementById(
+          "statusFilter"
+        )
+        .value;
+
+
+      const filtradas =
+        todasNoticias.filter(
+          noticia => {
+
+            const matchesSearch =
+              !busca ||
+              noticia.title
+                .toLowerCase()
+                .includes(busca);
+
+
+            const matchesStatus =
+              !status ||
+              noticia.status === status;
+
+
+            return (
+              matchesSearch &&
+              matchesStatus
+            );
+
+          }
+        );
+
+
+      renderNoticias(
+        filtradas
+      );
+
+    }
+
+
+    async function carregarNoticias() {
+
+      const {
+        data,
+        error
+      } =
+        await window.supabaseClient
+          .from("news")
+          .select(`
+            id,
+            title,
+            slug,
+            category,
+            status,
+            featured,
+            published_at,
+            created_at,
+            deleted_at
+          `)
+          .is(
+            "deleted_at",
+            null
+          )
+          .order(
+            "created_at",
+            {
+              ascending: false
+            }
+          );
+
+
+      if (error) {
+
+        console.error(
+          "Erro ao buscar notícias:",
+          error
+        );
+
+
+        document.getElementById(
+          "loadingNews"
+        ).textContent =
+          "Não foi possível carregar as notícias.";
+
+        return;
+      }
+
+
+      todasNoticias =
+        data || [];
+
+
+      renderNoticias(
+        todasNoticias
+      );
+
+    }
+
+
+    async function iniciarPagina() {
+
+      const contexto =
+        await window.AdminAuth
+          .protectPage({
+
+            allowedRoles: [
+              "admin",
+              "editor",
+              "author"
+            ],
+
+            requireMfa: true
+
+          });
+
+
+      if (!contexto) {
+        return;
+      }
+
+
+      await carregarNoticias();
+
+    }
+
+
+    document.getElementById(
+      "search"
+    ).addEventListener(
+      "input",
+      aplicarFiltros
+    );
+
+
+    document.getElementById(
+      "statusFilter"
+    ).addEventListener(
+      "change",
+      aplicarFiltros
+    );
+
+
+    document.getElementById(
+      "btnLogout"
+    ).addEventListener(
+      "click",
+      function () {
+
+        window.AdminAuth.logout();
+
+      }
+    );
+
+
+    iniciarPagina();
+
+  </script>
+
+</body>
+
+</html>

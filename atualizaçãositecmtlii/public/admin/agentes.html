@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Equipe de notícias | CMT LII</title>
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-dashboard-page">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-brand"><div class="admin-sidebar-logo">CMT</div><div><strong>CMT LII</strong><span>Administração</span></div></div>
+      <nav class="admin-sidebar-nav" aria-label="Navegação administrativa">
+        <a class="admin-nav-link" href="dashboard">Dashboard</a>
+        <a class="admin-nav-link" href="noticias">Notícias</a>
+        <a class="admin-nav-link is-active" href="agentes">Agentes de conteúdo</a>
+      </nav>
+      <div class="admin-sidebar-footer"><button type="button" id="btnLogout" class="admin-sidebar-logout">Sair</button></div>
+    </aside>
+    <main class="admin-dashboard-main">
+      <header class="admin-page-header"><div><p class="admin-dashboard-eyebrow">Acesso restrito</p><h1>Agentes de conteúdo</h1><p>Convide redatores e editores. O acesso exige conta individual e MFA.</p></div><a class="admin-back-button" href="dashboard">Voltar ao painel</a></header>
+      <div id="pageMessage" class="admin-message" role="status" aria-live="polite"></div>
+      <section class="admin-form-card">
+        <h2>Convidar agente</h2>
+        <p class="admin-field-help">Redator cria e edita os próprios rascunhos. Editor pode revisar e publicar notícias. Nenhum desses perfis administra a equipe.</p>
+        <form id="inviteForm">
+          <div class="admin-form-group"><label for="fullName">Nome completo</label><input id="fullName" class="admin-input" type="text" autocomplete="name" maxlength="120" required></div>
+          <div class="admin-form-group"><label for="email">E-mail individual</label><input id="email" class="admin-input" type="email" autocomplete="email" maxlength="254" required></div>
+          <div class="admin-form-group"><label for="role">Permissão</label><select id="role" class="admin-input" required><option value="author">Redator — rascunhos próprios</option><option value="editor">Editor — revisar e publicar</option></select></div>
+          <button id="inviteButton" class="admin-btn admin-btn-primary" type="submit">Enviar convite</button>
+        </form>
+      </section>
+      <section class="admin-form-card" style="margin-top:22px">
+        <h2>Equipe cadastrada</h2>
+        <div id="agentList" class="admin-agent-list" aria-live="polite"><p>Carregando equipe…</p></div>
+      </section>
+      <p class="admin-field-help" style="margin-top:16px">O convite abre uma página segura para criar senha. O agente precisará cadastrar MFA antes de entrar no painel.</p>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/admin-auth.js"></script>
+  <script>
+    "use strict";
+    const message = document.getElementById("pageMessage");
+    const list = document.getElementById("agentList");
+    const form = document.getElementById("inviteForm");
+    const button = document.getElementById("inviteButton");
+    function showMessage(text, kind="info") { message.textContent=text; message.className=`admin-message is-visible is-${kind}`; }
+    function roleLabel(role) { return role === "editor" ? "Editor — publica notícias" : "Redator — rascunhos próprios"; }
+    function renderAgents(agents) {
+      list.replaceChildren();
+      if (!agents.length) { const empty=document.createElement("p"); empty.textContent="Nenhum agente convidado ainda."; list.append(empty); return; }
+      agents.forEach((agent) => {
+        const row=document.createElement("article"); row.className="admin-agent-item";
+        const info=document.createElement("div");
+        const name=document.createElement("strong"); name.textContent=agent.full_name || "Agente";
+        const email=document.createElement("p"); email.textContent=agent.email || "E-mail indisponível";
+        info.append(name,email);
+        const role=document.createElement("span"); role.className="admin-agent-role"; role.textContent=`${roleLabel(agent.role)} · ${agent.active ? "ativo" : "inativo"}`;
+        row.append(info,role); list.append(row);
+      });
+    }
+    async function callFunction(body) {
+      const { data, error } = await window.supabaseClient.functions.invoke("admin-news-agents", { body });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    }
+    async function loadAgents() {
+      try { const data=await callFunction({action:"list"}); renderAgents(data.agents || []); }
+      catch (error) { console.error("Falha ao carregar agentes", error); list.textContent="Não foi possível carregar a equipe. Confirme o deploy da Edge Function."; }
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled=true;
+      try {
+        const data=await callFunction({ action:"invite", full_name:document.getElementById("fullName").value, email:document.getElementById("email").value, role:document.getElementById("role").value });
+        showMessage(data.message || "Convite enviado.","success"); form.reset(); await loadAgents();
+      } catch (error) { console.error("Falha ao convidar agente",error); showMessage(error.message || "Não foi possível enviar o convite.","error"); }
+      finally { button.disabled=false; }
+    });
+    document.getElementById("btnLogout").addEventListener("click", () => window.AdminAuth.logout());
+    (async () => {
+      const context=await window.AdminAuth.protectPage({allowedRoles:["admin"],requireMfa:true});
+      if (context) await loadAgents();
+    })();
+  </script>
+</body>
+</html>

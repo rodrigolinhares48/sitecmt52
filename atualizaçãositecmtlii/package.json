@@ -1,0 +1,24 @@
+{
+    "name":  "atualizacao-site-cmt-lii",
+    "private":  true,
+    "version":  "1.0.0",
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=20.19.0"
+                },
+    "scripts":  {
+                    "dev":  "vite",
+                    "build":  "vite build",
+                    "preview":  "vite preview",
+                    "publish:github-pages":  "npm run build \u0026\u0026 node scripts/publish-github-pages.mjs"
+                },
+    "dependencies":  {
+                         "@vitejs/plugin-react":  "latest",
+                         "vite":  "latest",
+                         "react":  "latest",
+                         "react-dom":  "latest"
+                     },
+    "devDependencies":  {
+
+                        }
+}

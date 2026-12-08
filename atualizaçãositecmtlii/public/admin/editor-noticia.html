@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="robots"
+    content="noindex, nofollow"
+  >
+
+  <title>Editor de notícia | CMT LII</title>
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/admin.css"
+  >
+</head>
+
+
+<body class="admin-dashboard-page">
+
+  <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+
+      <div class="admin-sidebar-brand">
+
+        <div class="admin-sidebar-logo">
+          CMT
+        </div>
+
+        <div>
+          <strong>CMT LII</strong>
+          <span>Administração</span>
+        </div>
+
+      </div>
+
+
+      <nav class="admin-sidebar-nav">
+
+        <a
+          href="dashboard"
+          class="admin-nav-link"
+        >
+          Dashboard
+        </a>
+
+        <a
+          href="noticias"
+          class="admin-nav-link is-active"
+        >
+          Notícias
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Galerias
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Documentos
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Eventos
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Usuários
+        </a>
+
+        <a
+          href="#"
+          class="admin-nav-link is-disabled"
+        >
+          Logs
+        </a>
+
+      </nav>
+
+
+      <div class="admin-sidebar-footer">
+
+        <button
+          type="button"
+          id="btnLogout"
+          class="admin-sidebar-logout"
+        >
+          Sair
+        </button>
+
+      </div>
+
+    </aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="admin-dashboard-main">
+
+      <header class="admin-page-header">
+
+        <div>
+
+          <p class="admin-dashboard-eyebrow">
+            Notícias
+          </p>
+
+          <h1 id="pageTitle">
+            Nova notícia
+          </h1>
+
+          <p id="pageSubtitle">
+            Cadastre uma nova publicação para o portal.
+          </p>
+
+        </div>
+
+        <a
+          href="noticias"
+          class="admin-back-button"
+        >
+          ← Voltar
+        </a>
+
+      </header>
+
+
+      <div
+        id="editorMessage"
+        class="admin-message"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+
+      <form id="newsForm">
+
+        <div class="admin-editor-layout">
+
+          <!-- COLUNA PRINCIPAL -->
+          <section class="admin-editor-main">
+
+            <div class="admin-form-card">
+
+              <div class="admin-form-group">
+
+                <label for="title">
+                  Título da notícia *
+                </label>
+
+                <input
+                  type="text"
+                  id="title"
+                  class="admin-input"
+                  maxlength="180"
+                  required
+                  placeholder="Ex.: Semana do Brincar promove aprendizagem e integração"
+                >
+
+                <small class="admin-field-help">
+                  Entre 5 e 180 caracteres.
+                </small>
+
+              </div>
+
+
+              <div class="admin-form-group">
+
+                <label for="slug">
+                  Endereço da notícia
+                </label>
+
+                <div class="admin-slug-box">
+
+                  <span>
+                    noticia?slug=
+                  </span>
+
+                  <input
+                    type="text"
+                    id="slug"
+                    class="admin-input"
+                    required
+                    pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                    placeholder="semana-do-brincar"
+                  >
+
+                </div>
+
+                <small class="admin-field-help">
+                  Gerado automaticamente pelo título, mas pode ser alterado.
+                </small>
+
+              </div>
+
+
+              <div class="admin-form-group">
+
+                <label for="summary">
+                  Resumo
+                </label>
+
+                <textarea
+                  id="summary"
+                  class="admin-input admin-textarea-summary"
+                  maxlength="500"
+                  placeholder="Breve apresentação da notícia para os cards do site."
+                ></textarea>
+
+                <div class="admin-character-counter">
+                  <span id="summaryCount">0</span>/500
+                </div>
+
+              </div>
+
+
+              <div class="admin-form-group">
+
+                <label for="content">
+                  Conteúdo *
+                </label>
+
+                <textarea
+                  id="content"
+                  class="admin-input admin-textarea-content"
+                  required
+                  placeholder="Digite aqui o texto completo da notícia..."
+                ></textarea>
+
+                <small class="admin-field-help">
+                  Por segurança, nesta etapa o conteúdo será armazenado como texto.
+                </small>
+
+              </div>
+
+            </div>
+
+          </section>
+
+
+          <!-- COLUNA LATERAL -->
+          <aside class="admin-editor-sidebar">
+<div class="admin-form-card">
+
+  <h2>
+    Imagem de capa
+  </h2>
+
+
+  <div
+    id="coverPreview"
+    class="admin-cover-preview"
+  >
+
+    <div
+      id="coverPlaceholder"
+      class="admin-cover-placeholder"
+    >
+      Nenhuma imagem selecionada
+    </div>
+
+
+    <img
+      id="coverImage"
+      alt="Pré-visualização da capa"
+      hidden
+    >
+
+  </div>
+
+
+  <div class="admin-form-group">
+
+    <label for="coverFile">
+      Selecionar imagem
+    </label>
+
+    <input
+      type="file"
+      id="coverFile"
+      class="admin-file-input"
+      accept="image/jpeg,image/png,image/webp"
+    >
+
+  </div>
+
+
+  <p class="admin-field-help">
+    JPG, PNG ou WebP. Máximo de 8 MB.
+  </p>
+
+
+  <button
+    type="button"
+    id="btnRemoveCover"
+    class="admin-danger-button"
+    hidden
+  >
+    Remover imagem
+  </button>
+
+</div>
+            <div class="admin-form-card">
+
+              <h2>
+                Publicação
+              </h2>
+
+
+              <div class="admin-form-group">
+
+                <label for="category">
+                  Categoria
+                </label>
+
+                <select
+                  id="category"
+                  class="admin-input"
+                >
+
+                  <option value="Educação">
+                    Educação
+                  </option>
+
+                  <option value="Eventos">
+                    Eventos
+                  </option>
+
+                  <option value="Projetos">
+                    Projetos
+                  </option>
+
+                  <option value="Esportes">
+                    Esportes
+                  </option>
+
+                  <option value="Premiações">
+                    Premiações
+                  </option>
+
+                  <option value="Comunicados">
+                    Comunicados
+                  </option>
+
+                  <option value="Institucional">
+                    Institucional
+                  </option>
+
+                </select>
+
+              </div>
+
+
+              <div class="admin-checkbox-row">
+
+                <input
+                  type="checkbox"
+                  id="featured"
+                >
+
+                <label for="featured">
+                  Destacar na página inicial
+                </label>
+
+              </div>
+
+
+              <div class="admin-news-info">
+
+                <span>Status atual</span>
+
+                <strong id="currentStatus">
+                  Novo
+                </strong>
+
+              </div>
+
+
+              <div class="admin-news-info">
+
+                <span>Autor</span>
+
+                <strong id="authorName">
+                  Carregando...
+                </strong>
+
+              </div>
+
+
+              <div class="admin-editor-actions">
+
+                <button
+                  type="button"
+                  id="btnDraft"
+                  class="admin-btn admin-btn-secondary"
+                >
+                  Salvar rascunho
+                </button>
+
+
+                <button
+                  type="button"
+                  id="btnPublish"
+                  class="admin-btn admin-btn-primary"
+                >
+                  Publicar
+                </button>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="admin-form-card"
+              id="dangerZone"
+              hidden
+            >
+
+              <h2>
+                Outras ações
+              </h2>
+
+              <button
+                type="button"
+                id="btnTrash"
+                class="admin-danger-button"
+              >
+                Mover para lixeira
+              </button>
+
+            </div>
+
+          </aside>
+
+        </div>
+        <section
+  class="admin-form-card admin-gallery-card"
+  id="galleryCard"
+  hidden
+>
+
+  <div class="admin-gallery-header">
+
+    <div>
+      <h2>
+        Galeria da notícia
+      </h2>
+
+      <p>
+        Adicione fotos complementares à publicação.
+      </p>
+    </div>
+
+    <label
+      for="galleryFiles"
+      class="admin-gallery-upload-button"
+    >
+      + Adicionar fotos
+    </label>
+
+    <input
+      type="file"
+      id="galleryFiles"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      hidden
+    >
+
+  </div>
+
+
+  <div
+    id="galleryMessage"
+    class="admin-message"
+    aria-live="polite"
+  ></div>
+
+
+  <div
+    id="galleryEmpty"
+    class="admin-gallery-empty"
+  >
+    Nenhuma foto adicionada à galeria.
+  </div>
+
+
+  <div
+    id="galleryGrid"
+    class="admin-gallery-grid"
+  ></div>
+
+
+<section class="admin-form-card admin-video-card" id="videoCard" hidden>
+  <div class="admin-gallery-header">
+    <div><h2>Vídeos da notícia</h2><p>Adicione vídeos públicos do YouTube ou Vimeo. As fotos da galeria formam o carrossel automaticamente.</p></div>
+  </div>
+  <div class="admin-form-group">
+    <label for="videoUrl">Link do vídeo</label>
+    <input type="url" id="videoUrl" class="admin-input" placeholder="https://youtu.be/... ou https://vimeo.com/..." inputmode="url">
+    <small class="admin-field-help">Por segurança e para manter o projeto leve, vídeos são incorporados por link; não envie arquivos de vídeo.</small>
+  </div>
+  <div class="admin-form-group">
+    <label for="videoCaption">Legenda (opcional)</label>
+    <input type="text" id="videoCaption" class="admin-input" maxlength="160" placeholder="Ex.: Apresentação do projeto de leitura">
+  </div>
+  <button type="button" id="btnAddVideo" class="admin-btn admin-btn-primary">Adicionar vídeo</button>
+  <div id="videoMessage" class="admin-message" aria-live="polite"></div>
+  <div id="videoGrid" class="admin-video-grid"></div>
+</section>
+
+</section>
+
+      </form>
+
+    </main>
+
+  </div>
+
+
+  <!-- SUPABASE -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+  <script
+    src="../assets/js/supabase-config.js"
+  ></script>
+
+  <script
+    src="../assets/js/admin-auth.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    const params =
+      new URLSearchParams(
+        window.location.search
+      );
+
+
+    const newsId =
+      params.get("id");
+
+
+    let contextoAtual = null;
+    let noticiaAtual = null;
+    let slugAlteradoManualmente = false;
+
+
+    const form =
+      document.getElementById("newsForm");
+
+    const titleInput =
+      document.getElementById("title");
+
+    const slugInput =
+      document.getElementById("slug");
+
+    const summaryInput =
+      document.getElementById("summary");
+
+    const contentInput =
+      document.getElementById("content");
+
+    const categoryInput =
+      document.getElementById("category");
+
+    const featuredInput =
+      document.getElementById("featured");
+
+    const btnDraft =
+      document.getElementById("btnDraft");
+
+    const btnPublish =
+      document.getElementById("btnPublish");
+
+    const btnTrash =
+      document.getElementById("btnTrash");
+
+    const message =
+      document.getElementById("editorMessage");
+
+
+    /* =========================================================
+       IMAGEM DE CAPA
+       ========================================================= */
+
+    const coverFileInput =
+      document.getElementById(
+        "coverFile"
+      );
+
+    const coverImage =
+      document.getElementById(
+        "coverImage"
+      );
+
+    const coverPlaceholder =
+      document.getElementById(
+        "coverPlaceholder"
+      );
+
+    const btnRemoveCover =
+      document.getElementById(
+        "btnRemoveCover"
+      );
+
+
+    let novaCapaFile = null;
+
+    let removerCapaSolicitada = false;
+
+    let previewObjectUrl = null;
+
+
+    function mostrarMensagem(
+      texto,
+      tipo = "error"
+    ) {
+
+      message.textContent =
+        texto;
+
+      message.className =
+        "admin-message is-visible " +
+        `is-${tipo}`;
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    }
+
+
+    function limparMensagem() {
+
+      message.textContent = "";
+
+      message.className =
+        "admin-message";
+
+    }
+
+
+    function gerarSlug(texto) {
+
+      return texto
+        .normalize("NFD")
+        .replace(
+          /[\u0300-\u036f]/g,
+          ""
+        )
+        .toLowerCase()
+        .replace(
+          /[^a-z0-9\s-]/g,
+          ""
+        )
+        .trim()
+        .replace(
+          /\s+/g,
+          "-"
+        )
+        .replace(
+          /-+/g,
+          "-"
+        );
+
+    }
+
+
+    async function criarSlugUnico(
+      slugBase
+    ) {
+
+      let slug =
+        slugBase || "noticia";
+
+      let contador = 1;
+
+
+      while (true) {
+
+        let query =
+          window.supabaseClient
+            .from("news")
+            .select("id")
+            .eq(
+              "slug",
+              slug
+            );
+
+
+        if (newsId) {
+
+          query =
+            query.neq(
+              "id",
+              newsId
+            );
+
+        }
+
+
+        const {
+          data,
+          error
+        } =
+          await query
+            .limit(1);
+
+
+        if (error) {
+
+          throw error;
+
+        }
+
+
+        if (!data.length) {
+
+          return slug;
+
+        }
+
+
+        contador++;
+
+        slug =
+          `${slugBase}-${contador}`;
+
+      }
+
+    }
+
+
+    function validarFormulario() {
+
+      const title =
+        titleInput.value.trim();
+
+      const content =
+        contentInput.value.trim();
+
+      const slug =
+        slugInput.value.trim();
+
+
+      if (
+        title.length < 5
+      ) {
+
+        mostrarMensagem(
+          "O título deve possuir pelo menos 5 caracteres."
+        );
+
+        return false;
+
+      }
+
+
+      if (!content) {
+
+        mostrarMensagem(
+          "Informe o conteúdo da notícia."
+        );
+
+        return false;
+
+      }
+
+
+      if (
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/
+          .test(slug)
+      ) {
+
+        mostrarMensagem(
+          "O endereço da notícia possui formato inválido."
+        );
+
+        return false;
+
+      }
+
+
+      return true;
+
+    }
+
+
+    function setSaving(
+      ativo
+    ) {
+
+      btnDraft.disabled =
+        ativo;
+
+      btnPublish.disabled =
+        ativo;
+
+      btnTrash.disabled =
+        ativo;
+
+    }
+
+
+    async function carregarNoticia() {
+
+      if (!newsId) {
+        return;
+      }
+
+
+      const {
+        data,
+        error
+      } =
+        await window.supabaseClient
+          .from("news")
+          .select(`
+            id,
+            title,
+            slug,
+            summary,
+            content,
+            category,
+            cover_path,
+            featured,
+            status,
+            author_id,
+            published_at,
+            created_at,
+            deleted_at
+          `)
+          .eq(
+            "id",
+            newsId
+          )
+          .single();
+
+
+      if (
+        error ||
+        !data
+      ) {
+
+        console.error(
+          error
+        );
+
+        mostrarMensagem(
+          "Não foi possível carregar esta notícia."
+        );
+
+        return;
+
+      }
+
+
+      noticiaAtual =
+        data;
+
+
+      if (
+        data.deleted_at
+      ) {
+
+        mostrarMensagem(
+          "Esta notícia está na lixeira."
+        );
+
+      }
+
+
+      titleInput.value =
+        data.title || "";
+
+      slugInput.value =
+        data.slug || "";
+
+      summaryInput.value =
+        data.summary || "";
+
+      contentInput.value =
+        data.content || "";
+
+      categoryInput.value =
+        data.category || "Educação";
+
+      featuredInput.checked =
+        data.featured === true;
+        if (
+  data.cover_path
+) {
+
+  mostrarCapa(
+    obterUrlPublicaCapa(
+      data.cover_path
+    )
+  );
+
+}
+
+
+      document.getElementById(
+        "currentStatus"
+      ).textContent =
+        traduzirStatus(
+          data.status
+        );
+
+
+      document.getElementById(
+        "pageTitle"
+      ).textContent =
+        "Editar notícia";
+
+
+      document.getElementById(
+        "pageSubtitle"
+      ).textContent =
+        data.title;
+
+
+      document.getElementById(
+        "dangerZone"
+      ).hidden =
+        false;
+
+
+      atualizarContadorResumo();
+
+    }
+
+
+    function traduzirStatus(
+      status
+    ) {
+
+      const labels = {
+        draft: "Rascunho",
+        published: "Publicada",
+        archived: "Arquivada"
+      };
+
+
+      return labels[status] ||
+        status;
+
+    }
+
+    /* =========================================================
+   URL PÚBLICA DA IMAGEM
+   ========================================================= */
+
+function obterUrlPublicaCapa(
+  path
+) {
+
+  if (!path) {
+    return "";
+  }
+
+
+  const {
+    data
+  } =
+    window.supabaseClient
+      .storage
+      .from("news-media")
+      .getPublicUrl(path);
+
+
+  return data.publicUrl;
+
+}
+
+
+/* =========================================================
+   MOSTRAR CAPA
+   ========================================================= */
+
+function mostrarCapa(
+  url
+) {
+
+  if (!url) {
+
+    coverImage.hidden =
+      true;
+
+    coverImage.removeAttribute(
+      "src"
+    );
+
+    coverPlaceholder.hidden =
+      false;
+
+    btnRemoveCover.hidden =
+      true;
+
+    return;
+
+  }
+
+
+  coverImage.src =
+    url;
+
+  coverImage.hidden =
+    false;
+
+  coverPlaceholder.hidden =
+    true;
+
+  btnRemoveCover.hidden =
+    false;
+
+}
+
+
+/* =========================================================
+   VALIDAR ARQUIVO
+   ========================================================= */
+
+function validarArquivoCapa(
+  file
+) {
+
+  const tiposPermitidos = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+
+  if (
+    !tiposPermitidos.includes(
+      file.type
+    )
+  ) {
+
+    mostrarMensagem(
+      "A imagem deve ser JPG, PNG ou WebP."
+    );
+
+    return false;
+
+  }
+
+
+  const limite =
+    8 * 1024 * 1024;
+
+
+  if (
+    file.size > limite
+  ) {
+
+    mostrarMensagem(
+      "A imagem deve possuir no máximo 8 MB."
+    );
+
+    return false;
+
+  }
+
+
+  return true;
+
+}
+
+
+
+/* =========================================================
+   EXTENSÃO SEGURA
+   ========================================================= */
+
+function extensaoPorMime(
+  mime
+) {
+
+  const tipos = {
+
+    "image/jpeg":
+      "jpg",
+
+    "image/png":
+      "png",
+
+    "image/webp":
+      "webp"
+
+  };
+
+
+  return tipos[mime];
+
+}
+
+
+/* =========================================================
+   UPLOAD
+   ========================================================= */
+
+async function uploadCapa(
+  file,
+  noticiaId
+) {
+
+  const extensao =
+    extensaoPorMime(
+      file.type
+    );
+
+
+  if (!extensao) {
+
+    throw new Error(
+      "Tipo de imagem inválido."
+    );
+
+  }
+
+
+  const nome =
+    `${crypto.randomUUID()}.${extensao}`;
+
+
+  const path =
+    `${contextoAtual.user.id}/${noticiaId}/${nome}`;
+
+
+  const {
+    data,
+    error
+  } =
+    await window.supabaseClient
+      .storage
+      .from("news-media")
+      .upload(
+        path,
+        file,
+        {
+          cacheControl: "3600",
+          contentType: file.type,
+          upsert: false
+        }
+      );
+
+
+  if (error) {
+
+    console.error(
+      "Erro no upload:",
+      error
+    );
+
+    throw error;
+
+  }
+
+
+  return data.path;
+
+}
+const galleryCard =
+  document.getElementById(
+    "galleryCard"
+  );
+
+const galleryFilesInput =
+  document.getElementById(
+    "galleryFiles"
+  );
+
+const galleryGrid =
+  document.getElementById(
+    "galleryGrid"
+  );
+
+const galleryEmpty =
+  document.getElementById(
+    "galleryEmpty"
+  );
+
+const galleryMessage =
+  document.getElementById(
+    "galleryMessage"
+  );
+
+const videoCard = document.getElementById("videoCard");
+const videoUrlInput = document.getElementById("videoUrl");
+const videoCaptionInput = document.getElementById("videoCaption");
+const videoGrid = document.getElementById("videoGrid");
+const videoMessage = document.getElementById("videoMessage");
+const btnAddVideo = document.getElementById("btnAddVideo");
+
+function normalizarVideoEmbed(value) {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:") return "";
+    const host = url.hostname.toLowerCase();
+    let id = "";
+    if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(host)) {
+      if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+      else if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
+      else id = url.pathname.split("/").filter(Boolean).slice(-1)[0] || "";
+      if (/^[A-Za-z0-9_-]{11}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`;
+    }
+    if (["vimeo.com", "www.vimeo.com"].includes(host)) {
+      id = url.pathname.split("/").filter(Boolean).find((part) => /^[0-9]{6,15}$/.test(part)) || "";
+      if (id) return `https://player.vimeo.com/video/${id}`;
+    }
+    return "";
+  } catch { return ""; }
+}
+
+function mostrarMensagemVideo(texto, tipo = "info") {
+  videoMessage.textContent = texto;
+  videoMessage.className = `admin-message is-visible is-${tipo}`;
+}
+
+async function carregarVideos() {
+  if (!newsId) return;
+  const { data, error } = await window.supabaseClient.from("news_videos")
+    .select("id,video_url,caption,position").eq("news_id", newsId).order("position", { ascending: true });
+  if (error) {
+    console.warn("Tabela de vídeos ainda indisponível:", error.code || "erro");
+    mostrarMensagemVideo("Aplique a migration de notícias no Supabase para habilitar os vídeos.", "error");
+    return;
+  }
+  videoGrid.replaceChildren();
+  (data || []).forEach((video) => {
+    const card = document.createElement("div");
+    card.className = "admin-video-item";
+    const label = document.createElement("span");
+    label.textContent = video.caption || video.video_url;
+    const open = document.createElement("a");
+    open.href = video.video_url;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    open.textContent = "Pré-visualizar";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "admin-danger-button";
+    remove.textContent = "Remover";
+    remove.addEventListener("click", () => removerVideo(video.id));
+    card.append(label, open, remove);
+    videoGrid.append(card);
+  });
+}
+
+async function adicionarVideo() {
+  if (!newsId) { mostrarMensagemVideo("Salve a notícia antes de adicionar vídeos.", "error"); return; }
+  const embedUrl = normalizarVideoEmbed(videoUrlInput.value);
+  if (!embedUrl) { mostrarMensagemVideo("Use um link público válido do YouTube ou Vimeo.", "error"); return; }
+  btnAddVideo.disabled = true;
+  const { data: existing, error: readError } = await window.supabaseClient.from("news_videos")
+    .select("position").eq("news_id", newsId).order("position", { ascending: false }).limit(1);
+  if (readError) {
+    btnAddVideo.disabled = false;
+    mostrarMensagemVideo("A tabela de vídeos não está disponível. Aplique a migration do Supabase.", "error");
+    return;
+  }
+  const { error } = await window.supabaseClient.from("news_videos").insert({
+    news_id: newsId,
+    video_url: embedUrl,
+    caption: videoCaptionInput.value.trim() || null,
+    position: Number(existing?.[0]?.position || 0) + 1,
+    created_by: contextoAtual.user.id,
+  });
+  btnAddVideo.disabled = false;
+  if (error) {
+    mostrarMensagemVideo(error.code === "23505" ? "Este vídeo já foi adicionado." : "Não foi possível gravar o vídeo.", "error");
+    return;
+  }
+  videoUrlInput.value = "";
+  videoCaptionInput.value = "";
+  mostrarMensagemVideo("Vídeo adicionado.", "success");
+  await carregarVideos();
+}
+
+async function removerVideo(id) {
+  if (!window.confirm("Remover este vídeo da notícia?")) return;
+  const { error } = await window.supabaseClient.from("news_videos").delete().eq("id", id).eq("news_id", newsId);
+  if (error) { mostrarMensagemVideo("Não foi possível remover o vídeo.", "error"); return; }
+  mostrarMensagemVideo("Vídeo removido.", "success");
+  await carregarVideos();
+}
+
+
+
+coverFileInput.addEventListener(
+  "change",
+  function () {
+
+    limparMensagem();
+
+
+    const file =
+      coverFileInput
+        .files?.[0];
+
+
+    if (!file) {
+      return;
+    }
+
+
+    if (
+      !validarArquivoCapa(
+        file
+      )
+    ) {
+
+      coverFileInput.value =
+        "";
+
+      return;
+
+    }
+
+
+    novaCapaFile =
+      file;
+
+    removerCapaSolicitada =
+      false;
+
+
+    if (
+      previewObjectUrl
+    ) {
+
+      URL.revokeObjectURL(
+        previewObjectUrl
+      );
+
+    }
+
+
+    previewObjectUrl =
+      URL.createObjectURL(
+        file
+      );
+
+
+    mostrarCapa(
+      previewObjectUrl
+    );
+
+  }
+);
+btnRemoveCover.addEventListener(
+  "click",
+  function () {
+
+    novaCapaFile =
+      null;
+
+    removerCapaSolicitada =
+      true;
+
+    coverFileInput.value =
+      "";
+
+
+    if (
+      previewObjectUrl
+    ) {
+
+      URL.revokeObjectURL(
+        previewObjectUrl
+      );
+
+      previewObjectUrl =
+        null;
+
+    }
+
+
+    mostrarCapa("");
+
+  }
+);
+
+    async function salvar(
+      status
+    ) {
+
+      limparMensagem();
+
+
+      if (
+        !validarFormulario()
+      ) {
+        return;
+      }
+
+
+      /*
+       * AUTHOR não pode publicar.
+       * O RLS também bloquearia,
+       * mas impedimos antes na interface.
+       */
+
+      if (
+        status === "published" &&
+        contextoAtual.profile.role ===
+          "author"
+      ) {
+
+        mostrarMensagem(
+          "Seu perfil pode salvar rascunhos, mas não publicar notícias."
+        );
+
+        return;
+
+      }
+
+
+      setSaving(true);
+
+
+      try {
+
+        let slug =
+          gerarSlug(
+            slugInput.value
+          );
+
+
+        slug =
+          await criarSlugUnico(
+            slug
+          );
+
+
+        slugInput.value =
+          slug;
+
+
+        const payload = {
+
+          title:
+            titleInput.value.trim(),
+
+          slug,
+
+          summary:
+            summaryInput.value
+              .trim() || null,
+
+          content:
+            contentInput.value.trim(),
+
+          category:
+            categoryInput.value,
+
+          featured:
+            featuredInput.checked,
+
+          status,
+
+          author_id:
+            noticiaAtual?.author_id ||
+            contextoAtual.user.id,
+
+          published_at:
+            status === "published"
+              ? (
+                  noticiaAtual?.published_at ||
+                  new Date().toISOString()
+                )
+              : null
+
+        };
+
+
+        let result;
+
+
+        /*
+         * ATUALIZAÇÃO
+         */
+
+        if (newsId) {
+
+          result =
+            await window.supabaseClient
+              .from("news")
+              .update(
+                payload
+              )
+              .eq(
+                "id",
+                newsId
+              )
+              .select()
+              .single();
+
+        }
+
+
+        /*
+         * NOVA NOTÍCIA
+         */
+
+        else {
+
+          result =
+            await window.supabaseClient
+              .from("news")
+              .insert(
+                payload
+              )
+              .select()
+              .single();
+
+        }
+
+
+        if (
+          result.error
+        ) {
+
+          console.error(
+            result.error
+          );
+
+
+          if (
+            result.error.code ===
+            "23505"
+          ) {
+
+            mostrarMensagem(
+              "Já existe uma notícia com esse endereço."
+            );
+
+          }
+
+          else {
+
+            mostrarMensagem(
+              "Não foi possível salvar a notícia."
+            );
+
+          }
+
+          return;
+
+        }
+
+        let noticiaSalva =
+  result.data;
+
+
+/* =========================================================
+   NOVA CAPA
+   ========================================================= */
+
+if (
+  novaCapaFile
+) {
+
+  const capaAnterior =
+    noticiaSalva.cover_path ||
+    noticiaAtual?.cover_path ||
+    null;
+
+
+  let novoPath = null;
+
+
+  try {
+
+    novoPath =
+      await uploadCapa(
+        novaCapaFile,
+        noticiaSalva.id
+      );
+
+
+    const {
+      data: noticiaComCapa,
+      error: coverUpdateError
+    } =
+      await window.supabaseClient
+        .from("news")
+        .update({
+          cover_path:
+            novoPath
+        })
+        .eq(
+          "id",
+          noticiaSalva.id
+        )
+        .select()
+        .single();
+
+
+    if (
+      coverUpdateError
+    ) {
+
+      /*
+       * Se o banco não aceitar a
+       * alteração, removemos o arquivo
+       * recém-enviado.
+       */
+
+      await window.supabaseClient
+        .storage
+        .from("news-media")
+        .remove([
+          novoPath
+        ]);
+
+
+      throw coverUpdateError;
+
+    }
+
+
+    noticiaSalva =
+      noticiaComCapa;
+
+
+    /*
+     * Só excluímos a capa anterior
+     * depois que a nova foi vinculada
+     * com sucesso.
+     */
+
+    if (
+      capaAnterior &&
+      capaAnterior !==
+        novoPath
+    ) {
+
+      const {
+        error: removeOldError
+      } =
+        await window.supabaseClient
+          .storage
+          .from("news-media")
+          .remove([
+            capaAnterior
+          ]);
+
+
+      if (removeOldError) {
+
+        console.warn(
+          "A nova capa foi salva, mas a antiga não pôde ser removida:",
+          removeOldError
+        );
+
+      }
+
+    }
+
+
+    novaCapaFile =
+      null;
+
+    removerCapaSolicitada =
+      false;
+
+  }
+
+  catch (error) {
+
+    console.error(
+      "Falha ao salvar capa:",
+      error
+    );
+
+
+    mostrarMensagem(
+      "A notícia foi salva, mas não foi possível concluir o upload da imagem de capa."
+    );
+
+    return;
+
+  }
+
+}
+
+
+/* =========================================================
+   REMOVER CAPA
+   ========================================================= */
+
+else if (
+  removerCapaSolicitada &&
+  noticiaSalva.cover_path
+) {
+
+  const capaAnterior =
+    noticiaSalva.cover_path;
+
+
+  const {
+    data: noticiaSemCapa,
+    error: removeDbError
+  } =
+    await window.supabaseClient
+      .from("news")
+      .update({
+        cover_path: null
+      })
+      .eq(
+        "id",
+        noticiaSalva.id
+      )
+      .select()
+      .single();
+
+
+  if (
+    removeDbError
+  ) {
+
+    console.error(
+      removeDbError
+    );
+
+
+    mostrarMensagem(
+      "Não foi possível remover a imagem de capa."
+    );
+
+    return;
+
+  }
+
+
+  noticiaSalva =
+    noticiaSemCapa;
+
+
+  const {
+    error: storageRemoveError
+  } =
+    await window.supabaseClient
+      .storage
+      .from("news-media")
+      .remove([
+        capaAnterior
+      ]);
+
+
+  if (
+    storageRemoveError
+  ) {
+
+    console.warn(
+      "O vínculo da capa foi removido, mas o arquivo antigo não pôde ser excluído:",
+      storageRemoveError
+    );
+
+  }
+
+
+  removerCapaSolicitada =
+    false;
+
+}
+
+        mostrarMensagem(
+          status === "published"
+            ? "Notícia publicada com sucesso."
+            : "Rascunho salvo com sucesso.",
+          "success"
+        );
+
+
+        /*
+         * Se era nova, redireciona
+         * para a versão de edição.
+         */
+
+        if (!newsId) {
+
+          setTimeout(
+            function () {
+
+              window.location.replace(
+                `editor-noticia?id=${result.data.id}`
+              );
+
+            },
+            700
+          );
+
+        }
+
+        else {
+
+          noticiaAtual =
+            result.data;
+
+
+          document.getElementById(
+            "currentStatus"
+          ).textContent =
+            traduzirStatus(
+              result.data.status
+            );
+
+        }
+
+      }
+
+      catch (error) {
+
+        console.error(
+          "Erro ao salvar:",
+          error
+        );
+
+
+        mostrarMensagem(
+          "Ocorreu um erro inesperado ao salvar."
+        );
+
+      }
+
+      finally {
+
+        setSaving(false);
+
+      }
+
+    }
+
+
+    async function moverParaLixeira() {
+
+      if (!newsId) {
+        return;
+      }
+
+
+      if (
+        contextoAtual.profile.role !==
+        "admin"
+      ) {
+
+        mostrarMensagem(
+          "Somente administradores podem mover notícias para a lixeira."
+        );
+
+        return;
+
+      }
+
+
+      const confirmou =
+        window.confirm(
+          "Deseja realmente mover esta notícia para a lixeira?"
+        );
+
+
+      if (!confirmou) {
+        return;
+      }
+
+
+      setSaving(true);
+
+
+      const {
+        error
+      } =
+        await window.supabaseClient
+          .from("news")
+          .update({
+
+            deleted_at:
+              new Date().toISOString()
+
+          })
+          .eq(
+            "id",
+            newsId
+          );
+
+
+      setSaving(false);
+
+
+      if (error) {
+
+        console.error(
+          error
+        );
+
+        mostrarMensagem(
+          "Não foi possível mover a notícia para a lixeira."
+        );
+
+        return;
+
+      }
+
+
+      window.location.replace(
+        "noticias"
+      );
+
+    }
+
+
+    function atualizarContadorResumo() {
+
+      document.getElementById(
+        "summaryCount"
+      ).textContent =
+        summaryInput.value.length;
+
+    }
+
+
+    async function iniciarEditor() {
+
+      contextoAtual =
+        await window.AdminAuth
+          .protectPage({
+
+            allowedRoles: [
+              "admin",
+              "editor",
+              "author"
+            ],
+
+            requireMfa: true
+
+          });
+
+
+      if (!contextoAtual) {
+        return;
+      }
+
+
+      document.getElementById(
+        "authorName"
+      ).textContent =
+        contextoAtual.profile.full_name;
+
+
+      /*
+       * AUTHOR NÃO TEM BOTÃO PUBLICAR
+       */
+
+      if (
+        contextoAtual.profile.role ===
+        "author"
+      ) {
+
+        btnPublish.hidden =
+          true;
+
+      }
+
+
+      /*
+       * Apenas admin vê ação de lixeira
+       */
+
+      if (
+        contextoAtual.profile.role !==
+        "admin"
+      ) {
+
+        btnTrash.hidden =
+          true;
+
+      }
+
+
+      await carregarNoticia();
+
+
+      if (newsId) {
+
+        galleryCard.hidden =
+          false;
+        videoCard.hidden = false;
+
+        await carregarGaleria();
+        await carregarVideos();
+
+      }
+
+    }
+
+
+    /* =========================================================
+       GALERIA DA NOTÍCIA
+       ========================================================= */
+
+    function obterUrlPublicaImagem(
+      path
+    ) {
+
+      if (!path) {
+        return "";
+      }
+
+
+      const {
+        data
+      } =
+        window.supabaseClient
+          .storage
+          .from("news-media")
+          .getPublicUrl(
+            path
+          );
+
+
+      return data.publicUrl;
+
+    }
+
+
+    async function carregarGaleria() {
+
+      if (!newsId) {
+        return;
+      }
+
+
+      const {
+        data,
+        error
+      } =
+        await window.supabaseClient
+          .from("news_images")
+          .select(`
+            id,
+            storage_path,
+            alt_text,
+            position,
+            created_at
+          `)
+          .eq(
+            "news_id",
+            newsId
+          )
+          .order(
+            "position",
+            {
+              ascending: true
+            }
+          );
+
+
+      if (error) {
+
+        console.error(
+          "Erro ao carregar galeria:",
+          error
+        );
+
+        galleryMessage.className =
+          "admin-message is-visible is-error";
+
+        galleryMessage.textContent =
+          "Não foi possível carregar a galeria.";
+
+        return;
+
+      }
+
+
+      renderizarGaleria(
+        data || []
+      );
+
+    }
+
+
+    function renderizarGaleria(
+      imagens
+    ) {
+
+      galleryGrid.innerHTML = "";
+
+
+      if (!imagens.length) {
+
+        galleryEmpty.hidden =
+          false;
+
+        return;
+
+      }
+
+
+      galleryEmpty.hidden =
+        true;
+
+
+      imagens.forEach(
+        (imagem, index) => {
+
+          const item =
+            document.createElement(
+              "article"
+            );
+
+          item.className =
+            "admin-gallery-item";
+
+
+          const url =
+            obterUrlPublicaImagem(
+              imagem.storage_path
+            );
+
+
+          const img =
+            document.createElement(
+              "img"
+            );
+
+          img.src =
+            url;
+
+          img.alt =
+            imagem.alt_text ||
+            `Foto ${index + 1} da notícia`;
+
+          img.loading =
+            "lazy";
+
+
+          const footer =
+            document.createElement(
+              "div"
+            );
+
+          footer.className =
+            "admin-gallery-item-footer";
+
+
+          const number =
+            document.createElement(
+              "span"
+            );
+
+          number.className =
+            "admin-gallery-number";
+
+          number.textContent =
+            `Foto ${index + 1}`;
+
+
+          const remove =
+            document.createElement(
+              "button"
+            );
+
+          remove.type =
+            "button";
+
+          remove.className =
+            "admin-gallery-remove";
+
+          remove.textContent =
+            "Remover";
+
+          remove.addEventListener(
+            "click",
+            function () {
+
+              removerImagemGaleria(
+                imagem
+              );
+
+            }
+          );
+
+
+          footer.appendChild(
+            number
+          );
+
+          footer.appendChild(
+            remove
+          );
+
+
+          item.appendChild(
+            img
+          );
+
+          item.appendChild(
+            footer
+          );
+
+
+          galleryGrid.appendChild(
+            item
+          );
+
+        }
+      );
+
+    }
+
+
+    async function uploadImagemGaleria(
+      file,
+      position
+    ) {
+
+      if (
+        !validarArquivoCapa(
+          file
+        )
+      ) {
+
+        throw new Error(
+          "Arquivo inválido."
+        );
+
+      }
+
+
+      const extensao =
+        extensaoPorMime(
+          file.type
+        );
+
+
+      if (!extensao) {
+
+        throw new Error(
+          "Tipo de imagem inválido."
+        );
+
+      }
+
+
+      const nome =
+        `${crypto.randomUUID()}.${extensao}`;
+
+
+      const path =
+        `${contextoAtual.user.id}/${newsId}/gallery/${nome}`;
+
+
+      const {
+        data,
+        error
+      } =
+        await window.supabaseClient
+          .storage
+          .from("news-media")
+          .upload(
+            path,
+            file,
+            {
+              contentType:
+                file.type,
+
+              cacheControl:
+                "3600",
+
+              upsert:
+                false
+            }
+          );
+
+
+      if (error) {
+        throw error;
+      }
+
+
+      const {
+        error: dbError
+      } =
+        await window.supabaseClient
+          .from("news_images")
+          .insert({
+
+            news_id:
+              newsId,
+
+            storage_path:
+              data.path,
+
+            alt_text:
+              titleInput.value.trim() ||
+              "Imagem da notícia",
+
+            position,
+
+            created_by:
+              contextoAtual.user.id
+
+          });
+
+
+      if (dbError) {
+
+        /*
+         * Se o registro no banco falhar,
+         * removemos o arquivo órfão.
+         */
+
+        await window.supabaseClient
+          .storage
+          .from("news-media")
+          .remove([
+            data.path
+          ]);
+
+
+        throw dbError;
+
+      }
+
+    }
+
+
+    async function obterUltimaPosicaoGaleria() {
+
+      const {
+        data,
+        error
+      } =
+        await window.supabaseClient
+          .from("news_images")
+          .select("position")
+          .eq(
+            "news_id",
+            newsId
+          )
+          .order(
+            "position",
+            {
+              ascending: false
+            }
+          )
+          .limit(1);
+
+
+      if (error) {
+        throw error;
+      }
+
+
+      return Number(
+        data?.[0]?.position || 0
+      );
+
+    }
+
+
+    async function removerImagemGaleria(
+      imagem
+    ) {
+
+      const confirmou =
+        window.confirm(
+          "Deseja remover esta foto da galeria?"
+        );
+
+
+      if (!confirmou) {
+        return;
+      }
+
+
+      galleryMessage.className =
+        "admin-message is-visible is-info";
+
+      galleryMessage.textContent =
+        "Removendo foto...";
+
+
+      const {
+        error: dbError
+      } =
+        await window.supabaseClient
+          .from("news_images")
+          .delete()
+          .eq(
+            "id",
+            imagem.id
+          );
+
+
+      if (dbError) {
+
+        console.error(
+          dbError
+        );
+
+        galleryMessage.className =
+          "admin-message is-visible is-error";
+
+        galleryMessage.textContent =
+          "Não foi possível remover a foto.";
+
+        return;
+
+      }
+
+
+      const {
+        error: storageError
+      } =
+        await window.supabaseClient
+          .storage
+          .from("news-media")
+          .remove([
+            imagem.storage_path
+          ]);
+
+
+      if (storageError) {
+
+        console.warn(
+          "Registro removido, mas arquivo não pôde ser eliminado:",
+          storageError
+        );
+
+      }
+
+
+      galleryMessage.className =
+        "admin-message is-visible is-success";
+
+      galleryMessage.textContent =
+        "Foto removida com sucesso.";
+
+
+      await carregarGaleria();
+
+    }
+
+
+    /* =========================================================
+       EVENTOS
+       ========================================================= */
+
+    titleInput.addEventListener(
+      "input",
+      function () {
+
+        if (
+          !slugAlteradoManualmente
+        ) {
+
+          slugInput.value =
+            gerarSlug(
+              titleInput.value
+            );
+
+        }
+
+      }
+    );
+
+
+    slugInput.addEventListener(
+      "input",
+      function () {
+
+        slugAlteradoManualmente =
+          true;
+
+
+        slugInput.value =
+          gerarSlug(
+            slugInput.value
+          );
+
+      }
+    );
+
+
+    summaryInput.addEventListener(
+      "input",
+      atualizarContadorResumo
+    );
+
+
+    btnDraft.addEventListener(
+      "click",
+      function () {
+
+        salvar(
+          "draft"
+        );
+
+      }
+    );
+
+
+    btnPublish.addEventListener(
+      "click",
+      function () {
+
+        salvar(
+          "published"
+        );
+
+      }
+    );
+
+
+    btnTrash.addEventListener(
+      "click",
+      moverParaLixeira
+    );
+
+
+    document.getElementById(
+      "btnLogout"
+    ).addEventListener(
+      "click",
+      function () {
+
+        window.AdminAuth.logout();
+
+      }
+    );
+
+
+    galleryFilesInput.addEventListener(
+      "change",
+      async function () {
+
+        const files =
+          Array.from(
+            galleryFilesInput.files || []
+          );
+
+
+        if (!files.length) {
+          return;
+        }
+
+
+        if (!newsId) {
+
+          galleryMessage.className =
+            "admin-message is-visible is-error";
+
+          galleryMessage.textContent =
+            "Salve a notícia antes de adicionar fotos.";
+
+          galleryFilesInput.value =
+            "";
+
+          return;
+
+        }
+
+
+        galleryMessage.className =
+          "admin-message is-visible is-info";
+
+        galleryMessage.textContent =
+          `Enviando ${files.length} foto(s)...`;
+
+
+        galleryFilesInput.disabled =
+          true;
+
+
+        let enviados = 0;
+
+
+        try {
+
+          let position =
+            await obterUltimaPosicaoGaleria();
+
+
+          for (
+            const file of files
+          ) {
+
+            position++;
+
+            await uploadImagemGaleria(
+              file,
+              position
+            );
+
+            enviados++;
+
+          }
+
+
+          galleryMessage.className =
+            "admin-message is-visible is-success";
+
+          galleryMessage.textContent =
+            `${enviados} foto(s) adicionada(s) com sucesso.`;
+
+
+        } catch (error) {
+
+          console.error(
+            "Erro na galeria:",
+            error
+          );
+
+
+          galleryMessage.className =
+            "admin-message is-visible is-error";
+
+          galleryMessage.textContent =
+            enviados > 0
+              ? `${enviados} foto(s) foram enviadas, mas o processo foi interrompido por um erro.`
+              : "Não foi possível concluir o envio das fotos.";
+
+        } finally {
+
+          galleryFilesInput.value =
+            "";
+
+          galleryFilesInput.disabled =
+            false;
+
+          await carregarGaleria();
+
+        }
+
+      }
+    );
+
+
+    btnAddVideo.addEventListener("click", adicionarVideo);
+
+    iniciarEditor();
+
+
+</script>
+
+</body>
+
+</html>

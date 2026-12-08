@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Primeiro acesso | CMT LII</title>
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+  <main class="admin-auth-page"><section class="admin-auth-card">
+    <header class="admin-brand"><div class="admin-brand-badge">CMT</div><h1>Ative sua conta</h1><p>Crie sua senha individual. Em seguida, configure o autenticador multifator.</p></header>
+    <form id="passwordForm" hidden>
+      <div class="admin-form-group"><label for="password">Nova senha</label><input id="password" class="admin-input" type="password" minlength="12" autocomplete="new-password" required><small class="admin-help">Use pelo menos 12 caracteres.</small></div>
+      <div class="admin-form-group"><label for="passwordConfirm">Confirme a nova senha</label><input id="passwordConfirm" class="admin-input" type="password" minlength="12" autocomplete="new-password" required></div>
+      <button id="savePassword" class="admin-btn admin-btn-primary" type="submit">Salvar senha</button>
+    </form>
+    <div id="message" class="admin-message" role="alert" aria-live="polite"></div>
+    <a id="loginLink" class="admin-help" href="index" hidden>Ir para o acesso administrativo</a>
+  </section></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/admin-auth.js"></script>
+  <script>
+    "use strict";
+    const form=document.getElementById("passwordForm"), message=document.getElementById("message"), save=document.getElementById("savePassword");
+    function show(text,type="error"){message.textContent=text;message.className=`admin-message is-visible is-${type}`;}
+    (async()=>{
+      const {data,error}=await window.supabaseClient.auth.getSession();
+      if(error||!data.session){show("O convite é inválido ou expirou. Solicite um novo convite ao administrador.");document.getElementById("loginLink").hidden=false;return;}
+      const profile=await window.AdminAuth.getProfile(data.session.user.id);
+      if(!profile||profile.active!==true||!["author","editor"].includes(profile.role)){show("Esta conta não tem um convite ativo para o painel.");document.getElementById("loginLink").hidden=false;return;}
+      form.hidden=false;
+    })();
+    form.addEventListener("submit",async(event)=>{
+      event.preventDefault();
+      const password=document.getElementById("password").value;
+      if(password!==document.getElementById("passwordConfirm").value){show("As senhas não conferem.");return;}
+      if(password.length<12){show("A senha deve ter pelo menos 12 caracteres.");return;}
+      save.disabled=true;
+      const {error}=await window.supabaseClient.auth.updateUser({password});
+      if(error){show("Não foi possível salvar a senha. Solicite um novo convite se o link expirou.");save.disabled=false;return;}
+      show("Senha salva. Agora configure o autenticador multifator.","success");
+      setTimeout(()=>window.location.replace("mfa"),900);
+    });
+  </script>
+</body>
+</html>

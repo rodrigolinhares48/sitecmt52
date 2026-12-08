@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/assets-originals/
+.env
+**/.env
+**/.env.*
+!**/.env.example
+.npm-cache/
+npm-debug.log*
+*.log
+Thumbs.db
+Desktop.ini

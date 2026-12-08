@@ -1,7 +1,7 @@
 {
   "name": "Colégio Militar Municipal Tiradentes LII – UEF Alice Mendes",
   "short_name": "CMT LII",
-  "start_url": "./index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f7fb",
   "theme_color": "#102b55",

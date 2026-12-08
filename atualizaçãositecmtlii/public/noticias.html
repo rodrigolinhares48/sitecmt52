@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Notícias, ações e comunicados do Colégio Militar Municipal Tiradentes LII.">
+  <meta name="theme-color" content="#102b55">
+  <title>Notícias | CMT LII – UEF Alice Mendes</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/images/icon-48.png">
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+<body data-page="noticias">
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+
+<main id="conteudo">
+<section class="page-hero"><div class="container page-hero__inner"><nav class="breadcrumb" aria-label="Trilha de navegação"><a href="/">Início</a><span>›</span><span>Notícias</span></nav><div class="eyebrow">Comunidade escolar</div><h1>Notícias e ações</h1><p>Acompanhe comunicados, projetos pedagógicos, eventos culturais, atividades esportivas e informes do CMT LII.</p></div></section>
+<section class="section section--white"><div class="container"><div class="filter-bar" role="group" aria-label="Filtrar notícias"><button class="filter-btn is-active" type="button" data-filter="todos">Tudo</button><button class="filter-btn" type="button" data-filter="educacao">Educação</button><button class="filter-btn" type="button" data-filter="esporte">Esporte</button><button class="filter-btn" type="button" data-filter="informe">Informes</button><button class="filter-btn" type="button" data-filter="eventos">Eventos</button></div><div
+  class="news-grid"
+  id="dynamicNewsGrid"
+>
+
+  <div class="news-loading">
+    Carregando notícias...
+  </div>
+
+</div>
+
+<div
+  id="dynamicNewsEmpty"
+  hidden
+>
+  <p>
+    Nenhuma notícia publicada no momento.
+  </p>
+</div></div></section></main>
+<footer class="site-footer site-footer--compact"></footer>
+
+
+<button
+  class="back-to-top"
+  type="button"
+  aria-label="Voltar ao topo"
+  data-back-to-top
+>
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path
+      d="m6 15 6-6 6 6"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</button>
+
+
+<script src="/assets/js/site-shell.js"></script>
+<script src="/assets/js/main.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="assets/js/supabase-config.js"></script>
+
+<script src="assets/js/noticias-publicas.js"></script>
+
+
+<script>
+"use strict";
+
+/* =========================================================
+   CARREGAMENTO PÚBLICO DAS NOTÍCIAS
+   ========================================================= */
+
+async function carregarNoticiasPublicas() {
+
+  const grid =
+    document.getElementById("dynamicNewsGrid");
+
+  const empty =
+    document.getElementById("dynamicNewsEmpty");
+
+  if (!grid) {
+    console.error(
+      "O elemento #dynamicNewsGrid não foi encontrado."
+    );
+    return;
+  }
+
+  try {
+
+    const noticias =
+      await window.CMTNoticias
+        .buscarNoticiasPublicadas();
+
+    grid.innerHTML = "";
+
+    if (!noticias.length) {
+
+      grid.hidden = true;
+
+      if (empty) {
+        empty.hidden = false;
+      }
+
+      return;
+    }
+
+    grid.hidden = false;
+
+    if (empty) {
+      empty.hidden = true;
+    }
+
+
+    noticias.forEach((noticia) => {
+
+      const article =
+        document.createElement("article");
+
+      article.className =
+        "news-card";
+
+      article.dataset.category =
+        normalizarCategoria(
+          noticia.category
+        );
+
+
+      const url =
+        window.CMTNoticias
+          .getNoticiaUrl(
+            noticia.slug
+          );
+
+
+      const titulo =
+        window.CMTNoticias
+          .escapeHtml(
+            noticia.title
+          );
+
+
+      const categoria =
+        window.CMTNoticias
+          .escapeHtml(
+            noticia.category ||
+            "Notícia"
+          );
+
+
+      const resumo =
+        window.CMTNoticias
+          .escapeHtml(
+            noticia.summary ||
+            ""
+          );
+
+
+      const data =
+        window.CMTNoticias
+          .formatarDataPublicacao(
+            noticia.published_at
+          );
+
+
+      /*
+       * IMAGEM DE CAPA
+       */
+
+      let mediaHtml = "";
+
+      if (noticia.cover_path) {
+
+        const imagem =
+  window.CMTNoticias
+    .escapeHtml(
+      window.CMTNoticias
+        .getCoverUrl(
+          noticia.cover_path
+        )
+    );
+
+        mediaHtml = `
+          <a
+            class="news-card__media"
+            href="${url}"
+          >
+            <img
+              src="${imagem}"
+              alt="${titulo}"
+              loading="lazy"
+            >
+
+            <span class="news-card__meta">
+              ${categoria}
+            </span>
+          </a>
+        `;
+
+      } else {
+
+        mediaHtml = `
+          <a
+            class="news-card__media news-card__media--placeholder"
+            href="${url}"
+            aria-label="${titulo}"
+          >
+
+            <div class="news-card__placeholder">
+              <strong>CMT LII</strong>
+            </div>
+
+            <span class="news-card__meta">
+              ${categoria}
+            </span>
+
+          </a>
+        `;
+
+      }
+
+
+      /*
+       * CARD COMPLETO
+       */
+
+      article.innerHTML = `
+
+        ${mediaHtml}
+
+        <div class="news-card__body">
+
+          <time>
+            ${data}
+          </time>
+
+          <h3>
+            ${titulo}
+          </h3>
+
+          ${
+            resumo
+              ? `<p>${resumo}</p>`
+              : ""
+          }
+
+          <a
+            class="news-card__link"
+            href="${url}"
+          >
+            Ler mais
+
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 12h14M13 6l6 6-6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+          </a>
+
+        </div>
+      `;
+
+      grid.appendChild(article);
+
+    });
+
+
+    /*
+     * Agora que os cards existem,
+     * configuramos os filtros.
+     */
+
+    configurarFiltrosNoticias();
+
+
+  } catch (error) {
+
+    console.error(
+      "Erro ao carregar notícias:",
+      error
+    );
+
+    grid.innerHTML = `
+      <div class="news-loading">
+        Não foi possível carregar
+        as notícias neste momento.
+      </div>
+    `;
+
+  }
+
+}
+
+
+/* =========================================================
+   NORMALIZAÇÃO DAS CATEGORIAS
+   ========================================================= */
+
+function normalizarCategoria(
+  categoria = ""
+) {
+
+  let valor =
+    categoria
+      .normalize("NFD")
+      .replace(
+        /[\u0300-\u036f]/g,
+        ""
+      )
+      .toLowerCase()
+      .trim()
+      .replace(
+        /\s+/g,
+        "-"
+      );
+
+
+  /*
+   * Compatibilidade com seus filtros atuais.
+   */
+
+  const mapa = {
+
+    "educacao":
+      "educacao",
+
+    "eventos":
+      "eventos",
+
+    "evento":
+      "eventos",
+
+    "esportes":
+      "esporte",
+
+    "esporte":
+      "esporte",
+
+    "informes":
+      "informe",
+
+    "informe":
+      "informe",
+
+    "comunicados":
+      "informe",
+
+    "comunicado":
+      "informe"
+
+  };
+
+
+  return mapa[valor] || valor;
+
+}
+
+
+/* =========================================================
+   FILTROS
+   ========================================================= */
+
+function configurarFiltrosNoticias() {
+
+  const botoes =
+    document.querySelectorAll(
+      ".filter-btn"
+    );
+
+
+  botoes.forEach((botao) => {
+
+    botao.addEventListener(
+      "click",
+      function () {
+
+        /*
+         * Botão ativo
+         */
+
+        botoes.forEach((item) => {
+          item.classList.remove(
+            "is-active"
+          );
+        });
+
+        botao.classList.add(
+          "is-active"
+        );
+
+
+        const filtro =
+          botao.dataset.filter;
+
+
+        const cards =
+          document.querySelectorAll(
+            "#dynamicNewsGrid .news-card"
+          );
+
+
+        cards.forEach((card) => {
+
+          const categoria =
+            card.dataset.category;
+
+
+          const mostrar =
+            filtro === "todos" ||
+            categoria === filtro;
+
+
+          card.hidden =
+            !mostrar;
+
+        });
+
+      }
+    );
+
+  });
+
+}
+
+
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+
+carregarNoticiasPublicas();
+
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="robots"
+    content="noindex, nofollow"
+  >
+
+  <title>
+    Verificação de Segurança | CMT LII
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/admin.css"
+  >
+
+</head>
+
+
+<body>
+
+  <main class="admin-auth-page">
+
+    <section
+      class="admin-auth-card"
+      aria-labelledby="mfaTitle"
+    >
+
+      <header class="admin-brand">
+
+        <div
+          class="admin-brand-badge"
+          aria-hidden="true"
+        >
+          2FA
+        </div>
+
+        <h1 id="mfaTitle">
+          Verificação de Segurança
+        </h1>
+
+        <p id="instrucao">
+          Verificando sua conta...
+        </p>
+
+        <span class="admin-security-label">
+          Autenticação em duas etapas
+        </span>
+
+      </header>
+
+
+      <!--
+        Aparece somente no primeiro
+        cadastro do MFA.
+      -->
+
+      <section
+        id="enrollmentArea"
+        class="
+          admin-mfa-box
+          hidden
+        "
+      >
+
+        <strong>
+          Configure seu aplicativo autenticador
+        </strong>
+
+        <p class="admin-help">
+
+          Abra Google Authenticator,
+          Microsoft Authenticator,
+          Authy ou outro aplicativo
+          compatível com TOTP e
+          escaneie o QR Code.
+
+        </p>
+
+
+        <img
+          id="qrCode"
+          class="admin-qr"
+          alt="QR Code para configuração da autenticação em duas etapas"
+        >
+
+
+        <p class="admin-help">
+          Se não conseguir escanear,
+          utilize esta chave:
+        </p>
+
+
+        <div
+          id="secret"
+          class="admin-secret"
+        ></div>
+
+      </section>
+
+
+      <div class="admin-form-group">
+
+        <label for="codigo">
+          Código de 6 dígitos
+        </label>
+
+        <input
+          class="
+            admin-input
+            admin-input-code
+          "
+          type="text"
+          id="codigo"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="000000"
+          disabled
+        >
+
+      </div>
+
+
+      <button
+        type="button"
+        class="
+          admin-btn
+          admin-btn-primary
+        "
+        id="btnVerificar"
+        disabled
+      >
+        Confirmar código
+      </button>
+
+
+      <button
+        type="button"
+        class="
+          admin-btn
+          admin-btn-secondary
+        "
+        id="btnSair"
+      >
+        Cancelar e sair
+      </button>
+
+
+      <div
+        id="mensagem"
+        class="admin-message"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+
+      <footer class="admin-auth-footer">
+
+        O código do autenticador
+        muda periodicamente e
+        não deve ser compartilhado.
+
+      </footer>
+
+    </section>
+
+  </main>
+
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+
+  <script
+    src="../assets/js/supabase-config.js"
+  ></script>
+
+
+  <script
+    src="../assets/js/admin-auth.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    const instrucao =
+      document.getElementById(
+        "instrucao"
+      );
+
+    const enrollmentArea =
+      document.getElementById(
+        "enrollmentArea"
+      );
+
+    const qrCode =
+      document.getElementById(
+        "qrCode"
+      );
+
+    const secret =
+      document.getElementById(
+        "secret"
+      );
+
+    const codigo =
+      document.getElementById(
+        "codigo"
+      );
+
+    const btnVerificar =
+      document.getElementById(
+        "btnVerificar"
+      );
+
+    const btnSair =
+      document.getElementById(
+        "btnSair"
+      );
+
+    const mensagem =
+      document.getElementById(
+        "mensagem"
+      );
+
+
+    let factorId = null;
+
+
+    function mostrarMensagem(
+      texto,
+      tipo = "error"
+    ) {
+
+      mensagem.textContent =
+        texto;
+
+      mensagem.className =
+        "admin-message " +
+        "is-visible " +
+        `is-${tipo}`;
+
+    }
+
+
+    function limparMensagem() {
+
+      mensagem.textContent = "";
+
+      mensagem.className =
+        "admin-message";
+
+    }
+
+
+    function habilitarCodigo() {
+
+      codigo.disabled = false;
+
+      btnVerificar.disabled =
+        false;
+
+      codigo.focus();
+
+    }
+
+
+    async function iniciarMfa() {
+
+      limparMensagem();
+
+
+      /*
+       * 1. VERIFICAR SESSÃO
+       */
+
+      const session =
+        await window.AdminAuth
+          .getSession();
+
+
+      if (!session) {
+
+        window.location.replace(
+          "index"
+        );
+
+        return;
+      }
+
+
+      /*
+       * 2. VERIFICAR PROFILE
+       */
+
+      const profile =
+        await window.AdminAuth
+          .getProfile(
+            session.user.id
+          );
+
+
+      if (
+        !profile ||
+        profile.active !== true
+      ) {
+
+        await window.AdminAuth
+          .logout();
+
+        return;
+      }
+
+
+      /*
+       * 3. JÁ ESTÁ EM AAL2?
+       */
+
+      const aal =
+        await window.AdminAuth
+          .getAal();
+
+
+      if (
+        aal &&
+        aal.currentLevel === "aal2"
+      ) {
+
+        window.location.replace(
+          "dashboard"
+        );
+
+        return;
+      }
+
+
+      /*
+       * 4. VERIFICAR FATORES MFA
+       */
+
+      const {
+        data: factorsData,
+        error: factorsError
+      } =
+        await window.supabaseClient
+          .auth
+          .mfa
+          .listFactors();
+
+
+      if (factorsError) {
+
+        console.error(
+          factorsError
+        );
+
+
+        mostrarMensagem(
+          "Não foi possível consultar seus fatores de autenticação."
+        );
+
+        return;
+      }
+
+
+      /*
+       * Procurar TOTP já verificado.
+       */
+
+      const totpFactors =
+        factorsData?.totp || [];
+
+
+      const verifiedFactor =
+        totpFactors.find(
+          factor =>
+            factor.status ===
+            "verified"
+        );
+
+
+      /*
+       * MFA JÁ CADASTRADO
+       */
+
+      if (verifiedFactor) {
+
+        factorId =
+          verifiedFactor.id;
+
+
+        instrucao.textContent =
+          "Digite o código gerado pelo seu aplicativo autenticador.";
+
+
+        habilitarCodigo();
+
+        return;
+      }
+
+
+      /*
+       * 5. PRIMEIRO CADASTRO MFA
+       */
+
+      instrucao.textContent =
+        "Configurando seu segundo fator de autenticação...";
+
+
+      const {
+        data: enrollment,
+        error: enrollmentError
+      } =
+        await window.supabaseClient
+          .auth
+          .mfa
+          .enroll({
+
+            factorType: "totp",
+
+            friendlyName:
+              "CMT LII - Administração"
+
+          });
+
+
+      if (
+        enrollmentError ||
+        !enrollment
+      ) {
+
+        console.error(
+          enrollmentError
+        );
+
+
+        mostrarMensagem(
+          "Não foi possível iniciar a configuração do autenticador."
+        );
+
+        return;
+      }
+
+
+      factorId =
+        enrollment.id;
+
+
+      enrollmentArea
+        .classList
+        .remove(
+          "hidden"
+        );
+
+
+      qrCode.src =
+        enrollment.totp.qr_code;
+
+
+      secret.textContent =
+        enrollment.totp.secret;
+
+
+      instrucao.textContent =
+        "Cadastre o QR Code no seu aplicativo e informe abaixo o código gerado.";
+
+
+      habilitarCodigo();
+
+    }
+
+
+    /*
+     * CONFIRMAR CÓDIGO
+     */
+
+    btnVerificar.addEventListener(
+      "click",
+      async function () {
+
+        limparMensagem();
+
+
+        const code =
+          codigo.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .trim();
+
+
+        if (
+          code.length !== 6
+        ) {
+
+          mostrarMensagem(
+            "Informe exatamente os 6 dígitos do autenticador."
+          );
+
+          return;
+        }
+
+
+        if (!factorId) {
+
+          mostrarMensagem(
+            "O fator de autenticação não foi identificado."
+          );
+
+          return;
+        }
+
+
+        btnVerificar.disabled =
+          true;
+
+        btnVerificar.textContent =
+          "Verificando...";
+
+
+        try {
+
+          /*
+           * Cria desafio e valida
+           * o código TOTP.
+           */
+
+          const {
+            error
+          } =
+            await window.supabaseClient
+              .auth
+              .mfa
+              .challengeAndVerify({
+
+                factorId,
+
+                code
+
+              });
+
+
+          if (error) {
+
+            console.error(
+              error
+            );
+
+
+            mostrarMensagem(
+              "Código inválido ou expirado."
+            );
+
+            return;
+          }
+
+
+          /*
+           * Confirmar que JWT
+           * realmente subiu para AAL2.
+           */
+
+          const aal =
+            await window.AdminAuth
+              .getAal();
+
+
+          if (
+            !aal ||
+            aal.currentLevel !==
+              "aal2"
+          ) {
+
+            mostrarMensagem(
+              "A autenticação foi processada, mas o nível de segurança esperado não foi confirmado."
+            );
+
+            return;
+          }
+
+
+          mostrarMensagem(
+            "Verificação concluída. Abrindo o painel...",
+            "success"
+          );
+
+
+          setTimeout(
+            function () {
+
+              window.location.replace(
+                "dashboard"
+              );
+
+            },
+            600
+          );
+
+
+        } catch (error) {
+
+          console.error(
+            "Erro MFA:",
+            error
+          );
+
+
+          mostrarMensagem(
+            "Não foi possível concluir a autenticação."
+          );
+
+
+        } finally {
+
+          btnVerificar.disabled =
+            false;
+
+          btnVerificar.textContent =
+            "Confirmar código";
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Permitir ENTER no campo
+     */
+
+    codigo.addEventListener(
+      "keydown",
+      function (event) {
+
+        if (
+          event.key === "Enter"
+        ) {
+
+          event.preventDefault();
+
+          btnVerificar.click();
+
+        }
+
+      }
+    );
+
+
+    /*
+     * Permitir somente números.
+     */
+
+    codigo.addEventListener(
+      "input",
+      function () {
+
+        codigo.value =
+          codigo.value
+            .replace(
+              /\D/g,
+              ""
+            )
+            .slice(
+              0,
+              6
+            );
+
+      }
+    );
+
+
+    /*
+     * CANCELAR
+     */
+
+    btnSair.addEventListener(
+      "click",
+      async function () {
+
+        await window.AdminAuth
+          .logout();
+
+      }
+    );
+
+
+    iniciarMfa();
+
+  </script>
+
+</body>
+
+</html>

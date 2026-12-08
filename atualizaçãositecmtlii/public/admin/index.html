@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="robots"
+    content="noindex, nofollow"
+  >
+
+  <title>
+    Acesso Administrativo | CMT LII
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="../assets/css/admin.css"
+  >
+
+</head>
+
+
+<body>
+
+  <main class="admin-auth-page">
+
+    <section
+      class="admin-auth-card"
+      aria-labelledby="loginTitle"
+    >
+
+      <header class="admin-brand">
+
+        <div
+          class="admin-brand-badge"
+          aria-hidden="true"
+        >
+          ADM
+        </div>
+
+        <h1 id="loginTitle">
+          Painel Administrativo
+        </h1>
+
+        <p>
+          Colégio Militar Municipal
+          Tiradentes LII
+          <br>
+          U.E.F. Alice Mendes
+        </p>
+
+        <span class="admin-security-label">
+          Área restrita
+        </span>
+
+      </header>
+
+
+      <form id="loginForm">
+
+        <div class="admin-form-group">
+
+          <label for="email">
+            E-mail
+          </label>
+
+          <input
+            class="admin-input"
+            type="email"
+            id="email"
+            name="email"
+            autocomplete="username"
+            required
+          >
+
+        </div>
+
+
+        <div class="admin-form-group">
+
+          <label for="password">
+            Senha
+          </label>
+
+          <input
+            class="admin-input"
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+          >
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="
+            admin-btn
+            admin-btn-primary
+          "
+          id="btnLogin"
+        >
+          Entrar
+        </button>
+
+
+        <div
+          id="loading"
+          class="admin-loading"
+        >
+          Verificando credenciais...
+        </div>
+
+
+        <div
+          id="mensagem"
+          class="admin-message"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+      </form>
+
+
+      <footer class="admin-auth-footer">
+
+        Acesso permitido somente a
+        usuários previamente autorizados.
+
+      </footer>
+
+    </section>
+
+  </main>
+
+
+  <!-- Biblioteca oficial Supabase JS -->
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+
+  <!-- Configuração do projeto -->
+
+  <script
+    src="../assets/js/supabase-config.js"
+  ></script>
+
+
+  <!-- Segurança central do painel -->
+
+  <script
+    src="../assets/js/admin-auth.js"
+  ></script>
+
+
+  <script>
+
+    "use strict";
+
+
+    const form =
+      document.getElementById(
+        "loginForm"
+      );
+
+    const emailInput =
+      document.getElementById(
+        "email"
+      );
+
+    const passwordInput =
+      document.getElementById(
+        "password"
+      );
+
+    const button =
+      document.getElementById(
+        "btnLogin"
+      );
+
+    const mensagem =
+      document.getElementById(
+        "mensagem"
+      );
+
+    const loading =
+      document.getElementById(
+        "loading"
+      );
+
+
+    function mostrarMensagem(
+      texto,
+      tipo = "error"
+    ) {
+
+      mensagem.textContent =
+        texto;
+
+      mensagem.className =
+        "admin-message " +
+        "is-visible " +
+        `is-${tipo}`;
+
+    }
+
+
+    function limparMensagem() {
+
+      mensagem.textContent = "";
+
+      mensagem.className =
+        "admin-message";
+
+    }
+
+
+    function setLoading(ativo) {
+
+      button.disabled =
+        ativo;
+
+      loading.classList.toggle(
+        "is-visible",
+        ativo
+      );
+
+      button.textContent =
+        ativo
+          ? "Aguarde..."
+          : "Entrar";
+
+    }
+
+
+    /*
+     * Caso já exista uma sessão válida,
+     * AdminAuth decidirá se o usuário
+     * vai para MFA ou dashboard.
+     */
+
+    window.AdminAuth
+      .redirectIfAuthenticated();
+
+
+    form.addEventListener(
+      "submit",
+      async function (event) {
+
+        event.preventDefault();
+
+        limparMensagem();
+
+        setLoading(true);
+
+
+        const email =
+          emailInput
+            .value
+            .trim()
+            .toLowerCase();
+
+
+        const password =
+          passwordInput.value;
+
+
+        try {
+
+          /*
+           * LOGIN
+           */
+
+          const {
+            data,
+            error
+          } =
+            await window.supabaseClient
+              .auth
+              .signInWithPassword({
+                email,
+                password
+              });
+
+
+          /*
+           * Não informamos se foi
+           * o e-mail ou a senha que falhou.
+           *
+           * Isso reduz enumeração de contas.
+           */
+
+          if (
+            error ||
+            !data.user
+          ) {
+
+            mostrarMensagem(
+              "Não foi possível realizar o acesso. Verifique suas credenciais."
+            );
+
+            return;
+          }
+
+
+          /*
+           * CONSULTAR PERFIL
+           *
+           * O RLS permite que o usuário
+           * consulte somente seu próprio
+           * profile.
+           */
+
+          const profile =
+            await window.AdminAuth
+              .getProfile(
+                data.user.id
+              );
+
+
+          if (
+            !profile ||
+            profile.active !== true
+          ) {
+
+            /*
+             * Usuário existe no Auth,
+             * porém não está autorizado
+             * no CMS.
+             */
+
+            await window.supabaseClient
+              .auth
+              .signOut();
+
+
+            mostrarMensagem(
+              "Esta conta não possui autorização para acessar o painel."
+            );
+
+            return;
+          }
+
+
+          if (
+            ![
+              "admin",
+              "editor",
+              "author"
+            ].includes(
+              profile.role
+            )
+          ) {
+
+            await window.supabaseClient
+              .auth
+              .signOut();
+
+
+            mostrarMensagem(
+              "Perfil administrativo inválido."
+            );
+
+            return;
+          }
+
+
+          /*
+           * VERIFICAR MFA
+           */
+
+          const aal =
+            await window.AdminAuth
+              .getAal();
+
+
+          if (
+            aal &&
+            aal.currentLevel === "aal2"
+          ) {
+
+            window.location.replace(
+              "dashboard"
+            );
+
+            return;
+          }
+
+
+          /*
+           * Login válido, mas ainda
+           * precisa confirmar MFA.
+           */
+
+          window.location.replace(
+            "mfa"
+          );
+
+
+        } catch (error) {
+
+          console.error(
+            "Falha no login:",
+            error
+          );
+
+
+          mostrarMensagem(
+            "Ocorreu um erro inesperado. Tente novamente."
+          );
+
+
+        } finally {
+
+          setLoading(false);
+
+        }
+
+      }
+    );
+
+  </script>
+
+</body>
+
+</html>

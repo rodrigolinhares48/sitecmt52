@@ -1,36 +1,20 @@
-# CMT LII – UEF Alice Mendes
+# Colégio Militar Municipal Tiradentes LII — U.E.F. Alice Mendes
 
-Site institucional do Colégio Militar Municipal Tiradentes LII – UEF Alice Mendes, desenvolvido em HTML5, CSS3 e JavaScript puro.
+O site usa React e Vite. O código-fonte, as páginas, as migrations do Supabase e a função de gerenciamento de agentes ficam em atualizaçãositecmtlii/.
 
-## Páginas incluídas
+Publicação no GitHub Pages
+==========================
 
-- Início
-- Histórico
-- Filosofia, missão e valores
-- Nossa equipe
-- Notícias e páginas individuais de matérias
-- Atividades ofertadas
-- Calendário letivo interativo
-- Horários de aula
-- Documentos
-- Contato
-- Página 404
+O repositório publica pela branch main na raiz. Para compilar e atualizar os arquivos estáticos publicados, execute no PowerShell:
 
-## Publicação
+    npm.cmd --prefix .\atualizaçãositecmtlii run publish:github-pages
+    git add -A
+    git commit -m "atualiza site"
+    git push origin main
 
-O projeto pode ser publicado em GitHub Pages, Cloudflare Pages, Netlify, Hostinger ou qualquer hospedagem de arquivos estáticos.
+A saída compilada é copiada para a raiz do repositório. O domínio personalizado é fornecido pelo arquivo CNAME do site.
 
-## Antes de publicar
+Segurança
+=========
 
-1. Inserir telefone, e-mail, endereço completo e horários oficiais em `contato.html`.
-2. Conferir nomes, postos, funções e links da equipe em `equipe.html`.
-3. Atualizar documentos na pasta `assets/documentos` quando houver novas versões.
-4. Conectar o formulário de contato a um backend ou serviço de formulários, caso seja necessário receber mensagens.
-
-## Estrutura
-
-- `assets/css/style.css`: estilos e responsividade.
-- `assets/js/main.js`: menu, filtros, animações, calendário, compartilhamento e validação.
-- `assets/images`: imagens otimizadas em WebP e ícones.
-- `assets/documentos`: calendário e horários em PDF.
-# sitecmt52
+A chave Supabase sb_publishable é uma chave pública destinada ao navegador. Não coloque service_role, senhas, tokens privados ou arquivos .env no repositório. A autorização deve ser imposta por RLS e Edge Functions no Supabase.
