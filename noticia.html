@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/assets/css/style.css">
   <script>
     const slug = new URLSearchParams(location.search).get('slug');
-    const articles = new Map([["projeto-junino","/noticia-projeto-junino/"],["noticia-projeto-junino","/noticia-projeto-junino/"],["metodo-fonico","/noticia-metodo-fonico/"],["noticia-metodo-fonico","/noticia-metodo-fonico/"]]);
+    const articles = new Map([["quartadaleitura","/quartadaleitura/"],["quarta-da-leitura","/quartadaleitura/"],["projeto-junino","/noticia-projeto-junino/"],["noticia-projeto-junino","/noticia-projeto-junino/"],["metodo-fonico","/noticia-metodo-fonico/"],["noticia-metodo-fonico","/noticia-metodo-fonico/"]]);
     location.replace((articles.get(slug) || '/noticias/') + location.hash);
   </script>
 </head>

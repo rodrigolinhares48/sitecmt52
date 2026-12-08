@@ -18,6 +18,14 @@ const team = [
 
 const featuredNews = [
   {
+    "slug": "quartadaleitura",
+    "href": "/quartadaleitura/",
+    "cover": "/assets/images/quartadaleitura/2.optimized.webp",
+    "title": "Projeto Quarta da Leitura",
+    "category": "Educação",
+    "summary": "A professora Amanda Sousa incentiva o gosto pelos livros e fortalece a confiança dos estudantes do 2º ano."
+  },
+  {
     "slug": "projeto-junino",
     "title": "Projeto Junino: Uma Viagem pelo Nordeste 2026",
     "category": "Eventos",
@@ -36,16 +44,16 @@ function NewsSection() {
     <div className="container">
       <div className="section-heading reveal"><div className="eyebrow">Notícias e ações</div><h2>Acompanhe a vida escolar.</h2></div>
       <div className="news-grid">
-        {featuredNews.map(({ slug, title, category, summary }) => {
-          const href = '/noticia-' + slug + '/';
+        {featuredNews.map(({ slug, title, category, summary, href, cover }) => {
+          const articleUrl = href || '/noticia-' + slug + '/';
           return <article className="news-card reveal" key={slug}>
-            <a className="news-card__media" href={href}>
-              <img src={'/assets/images/noticias/' + slug + '.webp'} alt={title} loading="lazy" />
+            <a className="news-card__media" href={articleUrl}>
+              <img src={cover || '/assets/images/noticias/' + slug + '.webp'} alt={title} loading="lazy" />
               <span className="news-card__meta">{category}</span>
             </a>
             <div className="news-card__body">
               <h3>{title}</h3><p>{summary}</p>
-              <a className="news-card__link" href={href}>Ler notícia</a>
+              <a className="news-card__link" href={articleUrl}>Ler notícia</a>
             </div>
           </article>;
         })}
