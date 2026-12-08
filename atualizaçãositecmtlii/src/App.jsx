@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { SiteHeader } from './SiteHeader.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 
@@ -15,49 +15,42 @@ const team = [
   { name: 'Rodrigo Linhares', role: 'Gestor Pedagógico Adjunto', image: 'rodrigo-linhares.webp' },
 ];
 
+
+const featuredNews = [
+  {
+    "slug": "projeto-junino",
+    "title": "Projeto Junino: Uma Viagem pelo Nordeste 2026",
+    "category": "Eventos",
+    "summary": "A comunidade escolar celebrou a cultura nordestina com apresentações, exposições e atividades interativas."
+  },
+  {
+    "slug": "metodo-fonico",
+    "title": "Método Fônico fortalece a alfabetização",
+    "category": "Educação",
+    "summary": "A escola apresentou a abordagem que aproxima letras e sons para desenvolver a leitura e a escrita."
+  }
+];
+
 function NewsSection() {
-  const [news, setNews] = useState([]);
-  const [status, setStatus] = useState('loading');
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        if (!window.CMTNoticias) throw new Error('Serviço de notícias indisponível.');
-        const rows = await window.CMTNoticias.buscarNoticiasPublicadas({ limite: 100 });
-        if (active) { setNews(rows.slice(0, 3)); setStatus('ready'); }
-      } catch {
-        if (active) setStatus('error');
-      }
-    };
-    load();
-    return () => { active = false; };
-  }, []);
-
   return <section className="section">
     <div className="container">
-      <div className="section-heading reveal"><div className="eyebrow">Notícias e ações</div><h2>Acompanhe a vida escolar.</h2><p>As três notícias mais recentes publicadas pela escola.</p></div>
-      {status === 'loading' && <p className="news-state">Carregando notícias…</p>}
-      {status === 'error' && <p className="news-state" role="status">Não foi possível carregar as notícias agora. Acesse a página de notícias para tentar novamente.</p>}
-      {status === 'ready' && news.length === 0 && <p className="news-state">Nenhuma notícia publicada no momento.</p>}
-      {news.length > 0 && <div className="news-grid">
-        {news.map((item) => {
-          const cover = window.CMTNoticias.getCoverUrl(item.cover_path);
-          const date = item.published_at ? new Date(item.published_at) : null;
-          return <article className="news-card reveal" key={item.id}>
-            <a className="news-card__media" href={`/noticia?slug=${encodeURIComponent(item.slug)}`}>
-              {cover && <img src={cover} alt={item.title} loading="lazy" />}
-              <span className="news-card__meta">{item.category || 'Notícia'}</span>
+      <div className="section-heading reveal"><div className="eyebrow">Notícias e ações</div><h2>Acompanhe a vida escolar.</h2></div>
+      <div className="news-grid">
+        {featuredNews.map(({ slug, title, category, summary }) => {
+          const href = '/noticia-' + slug + '/';
+          return <article className="news-card reveal" key={slug}>
+            <a className="news-card__media" href={href}>
+              <img src={'/assets/images/noticias/' + slug + '.webp'} alt={title} loading="lazy" />
+              <span className="news-card__meta">{category}</span>
             </a>
             <div className="news-card__body">
-              {date && <time dateTime={date.toISOString()}>{date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</time>}
-              <h3>{item.title}</h3><p>{item.summary || ''}</p>
-              <a className="news-card__link" href={`/noticia?slug=${encodeURIComponent(item.slug)}`}>Ler notícia </a>
+              <h3>{title}</h3><p>{summary}</p>
+              <a className="news-card__link" href={href}>Ler notícia</a>
             </div>
           </article>;
         })}
-      </div>}
-      <div className="button-row button-row--center"><a className="btn btn--primary" href="/noticias">Todas as notícias </a></div>
+      </div>
+      <div className="button-row button-row--center"><a className="btn btn--primary" href="/noticias/">Todas as notícias</a></div>
     </div>
   </section>;
 }
