@@ -18,6 +18,14 @@ const team = [
 
 const news = [
   {
+    slug: 'aquilombando-bacabal',
+    publishedAt: '2026-12-08',
+    cover: '/assets/images/noticias/aquilombando-bacabal.webp',
+    title: 'Aquilombando Bacabal encerra as atividades do Mês da Consciência Negra no CMT LII',
+    category: 'Educação',
+    summary: 'A culminância de 28 de novembro reuniu produções escolares e colocou a memória, a cultura afro-brasileira e o combate ao racismo no centro da aprendizagem.'
+  },
+  {
     slug: 'processo-seletivo-2027',
     publishedAt: '2026-12-08',
     href: '/noticia-processo-seletivo-2027/',
