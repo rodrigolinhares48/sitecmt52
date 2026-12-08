@@ -18,6 +18,14 @@ const team = [
 
 const featuredNews = [
   {
+    slug: 'processo-seletivo-2027',
+    href: '/noticia-processo-seletivo-2027/',
+    cover: '/assets/images/banner-processo-seletivo-2027.optimized.webp',
+    title: 'Processo Seletivo 2027: CMT LII oferece 96 vagas',
+    category: 'Informes',
+    summary: 'Inscrições gratuitas até 14 de dezembro, às 23h59. Confira as vagas por ano e as atividades ofertadas pela escola.'
+  },
+  {
     "slug": "quartadaleitura",
     "href": "/quartadaleitura/",
     "cover": "/assets/images/quartadaleitura/2.optimized.webp",
