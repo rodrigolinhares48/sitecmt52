@@ -16,9 +16,10 @@ const team = [
 ];
 
 
-const featuredNews = [
+const news = [
   {
     slug: 'processo-seletivo-2027',
+    publishedAt: '2026-12-08',
     href: '/noticia-processo-seletivo-2027/',
     cover: '/assets/images/banner-processo-seletivo-2027.optimized.webp',
     title: 'Processo Seletivo 2027: CMT LII oferece 96 vagas',
@@ -27,6 +28,7 @@ const featuredNews = [
   },
   {
     "slug": "quartadaleitura",
+    publishedAt: '2026-08-06',
     "href": "/quartadaleitura/",
     "cover": "/assets/images/quartadaleitura/2.optimized.webp",
     "title": "Projeto Quarta da Leitura",
@@ -35,17 +37,24 @@ const featuredNews = [
   },
   {
     "slug": "projeto-junino",
+    publishedAt: '2026-06-23',
     "title": "Projeto Junino: Uma Viagem pelo Nordeste 2026",
     "category": "Eventos",
     "summary": "A comunidade escolar celebrou a cultura nordestina com apresentações, exposições e atividades interativas."
   },
   {
     "slug": "metodo-fonico",
+    publishedAt: '2026-06-23',
     "title": "Método Fônico fortalece a alfabetização",
     "category": "Educação",
     "summary": "A escola apresentou a abordagem que aproxima letras e sons para desenvolver a leitura e a escrita."
   }
 ];
+
+// A ordem do cadastro desempata noticias publicadas na mesma data.
+const featuredNews = [...news]
+  .sort((first, second) => second.publishedAt.localeCompare(first.publishedAt))
+  .slice(0, 3);
 
 function NewsSection() {
   return <section className="section">
