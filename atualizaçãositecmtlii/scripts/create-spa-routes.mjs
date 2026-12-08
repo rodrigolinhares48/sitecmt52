@@ -30,7 +30,7 @@ for (const entry of entries) {
   await writeFile(routeIndex, html, "utf8");
 }
 
-for (const route of ["processo-seletivo-2027", "privacidade", "seguranca"]) {
+for (const route of ["processo-seletivo-2027"]) {
   const routeIndex = resolve(distDir, route, "index.html");
   await mkdir(resolve(distDir, route), { recursive: true });
   await copyFile(builtIndex, routeIndex);
